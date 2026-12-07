@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rotationsmatrizen verstehen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--ink:#17202b;--mute:#5d6b7a;--line:#d5dce5;--accent:#1f5eff;--warn:#8a3b00;--warnbg:#fff0d9;--ok:#067647;--x:#d62839;--y:#14893f;--z:#1f5eff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--panel:#18212b;--ink:#e6ecf2;--mute:#97a6b5;--line:#2c3947;--accent:#6f9bff;--warn:#ffc27a;--warnbg:#3a2a12;--ok:#4cd694;--x:#ff6b78;--y:#4cd078;--z:#7aa2ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--panel:#18212b;--ink:#e6ecf2;--mute:#97a6b5;--line:#2c3947;--accent:#6f9bff;--warn:#ffc27a;--warnbg:#3a2a12;--ok:#4cd694;--x:#ff6b78;--y:#4cd078;--z:#7aa2ff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 "Schibsted Grotesk",system-ui,sans-serif;background-color:var(--bg)}
+#app{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr);min-height:100vh}
+#view{position:sticky;top:0;height:100vh;min-height:360px;overflow:hidden}
+#view canvas{display:block;touch-action:none;cursor:grab}
+#legend{position:absolute;left:14px;bottom:14px;right:14px;font-size:12px;color:var(--mute);pointer-events:none;line-height:1.4}
+#legend b{color:var(--ink)}
+#panel{padding:22px 24px 40px;background:var(--panel);border-left:1px solid var(--line)}
+h1{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 16px}
+section{border-top:1px solid var(--line);padding:16px 0}
+.mono,.mat{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}
+.lbl{color:var(--mute);min-width:96px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);padding:5px 12px;font:inherit;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+button.btn,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
+button.btn:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.arow{display:grid;grid-template-columns:78px 1fr 78px;gap:10px;align-items:center;margin-bottom:6px}
+.arow input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=number]{width:100%;font:inherit;font-family:"JetBrains Mono",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.axx{color:var(--x)}.axy{color:var(--y)}.axz{color:var(--z)}
+.note{background:var(--bg);border-radius:8px;padding:9px 12px;color:var(--mute);font-size:13px;margin:6px 0 0}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:9px 12px;margin:10px 0}
+.mat{display:inline-grid;grid-template-columns:repeat(3,auto);gap:1px 12px;padding:2px 10px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:7px;text-align:right;vertical-align:middle;margin:3px 0}
+.mat.v{grid-template-columns:auto}
+.mat i{font-style:normal}
+.c0{color:var(--x)}.c1{color:var(--y)}.c2{color:var(--z)}
+.eq{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0}
+.chk{font-size:13px}.chk.ok{color:var(--ok)}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+details p,details li{color:var(--mute);margin:6px 0}
+.pt{display:flex;gap:8px;align-items:center}.pt input{width:70px}
+@media (max-width:900px){#app{grid-template-columns:1fr}#view{position:relative;height:56vh}#panel{border-left:0}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main id="app">
+  <div id="view"><div id="legend"><b>A</b> fest (dünn) · <b>B</b> gedreht (kräftig) · gelb: aktuelle Drehachse mit Bogen · Maus ziehen: Ansicht drehen, Rad: zoomen</div></div>
+  <aside id="panel">
+    <h1>Rotationsmatrizen</h1>
+    <p class="sub">Winkel einstellen, Matrix ablesen, Koordinaten zwischen den Systemen umrechnen.</p>
+
+    <details open><summary>Konventionen</summary>
+      <ul>
+        <li>Rechtssystem, z-Achse zeigt nach oben. Positive Drehung nach der Rechte-Hand-Regel (Daumen entlang der Achse).</li>
+        <li>Spaltenvektoren: p′ = R · p. Die Spalten von R sind die Achsen x′, y′, z′ des gedrehten Systems B in Koordinaten von A.</li>
+        <li>Eulerfolge: θ<sub>1</sub>, θ<sub>2</sub>, θ<sub>3</sub> gehören zur ersten, zweiten, dritten Drehachse der gewählten Reihenfolge.</li>
+        <li>Extrinsisch: R = R<sub>3</sub>·R<sub>2</sub>·R<sub>1</sub>. Intrinsisch: R = R<sub>1</sub>·R<sub>2</sub>·R<sub>3</sub>.</li>
+      </ul>
+    </details>
+
+    <section>
+      <h2>Einstellungen</h2>
+      <div class="row"><span class="lbl">Art</span>
+        <div class="seg" data-key="active" title="Aktiv: der Körper wird im festen System gedreht. Passiv: das Koordinatensystem wird gedreht, der Körper bleibt stehen."><button data-v="true">aktiv</button><button data-v="false">passiv</button></div></div>
+      <div class="row"><span class="lbl">Achsen</span>
+        <div class="seg" data-key="extr" title="Extrinsisch: Drehungen um die festen Achsen von A. Intrinsisch: Drehungen um die jeweils mitgedrehten Achsen."><button data-v="true">extrinsisch</button><button data-v="false">intrinsisch</button></div></div>
+      <div class="row"><span class="lbl">Reihenfolge</span>
+        <select id="order" aria-label="Drehreihenfolge"></select>
+        <button class="btn" id="swap" title="Kehrt die Reihenfolge um, jede Achse behält ihren Winkel">Reihenfolge umkehren</button></div>
+      <div class="row"><span class="lbl">Einheit</span>
+        <div class="seg" data-key="unit"><button data-v="deg">Grad</button><button data-v="rad">Radiant</button></div></div>
+      <div id="modeNote" class="note"></div>
+    </section>
+
+    <section>
+      <h2>Winkel</h2>
+      <div id="angles"></div>
+      <div class="row" style="margin-top:12px">
+        <span class="lbl" id="plabel">Punkt p</span>
+        <span class="pt"><input type="number" step="0.1" data-p="0" aria-label="x"><input type="number" step="0.1" data-p="1" aria-label="y"><input type="number" step="0.1" data-p="2" aria-label="z"></span></div>
+      <div class="row">
+        <button class="btn" id="play">Drehung abspielen</button>
+        <button class="btn" id="reset">Zurücksetzen</button>
+      </div>
+      <div class="row"><span class="lbl">Presets</span>
+        <button class="btn" data-pre="z90">90° um z</button>
+        <button class="btn" data-pre="x90">90° um x</button>
+        <button class="btn" data-pre="gimbal">Gimbal Lock</button>
+        <button class="btn" data-pre="nc">90° um x und z</button></div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" data-chk="steps"> Zwischenstellungen</label>
+        <label class="chk"><input type="checkbox" data-chk="arc" checked> Drehachse und Bogen</label>
+        <label class="chk"><input type="checkbox" data-chk="proj" checked> Projektionen von p</label></div>
+    </section>
+
+    <section id="math"></section>
+
+    <details><summary>Erklärungen</summary>
+      <p><b>Aktiv und passiv:</b> Aktiv wird der Körper mit R gedreht (p_A = R · p_B). Passiv bleibt der Körper stehen und das Koordinatensystem dreht sich, die Koordinaten des festen Punkts ändern sich mit Rᵀ (p_B = Rᵀ · p_A).</p>
+      <p><b>Intrinsisch und extrinsisch:</b> Dieselben drei Zahlen ergeben je nach Lesart unterschiedliche Endlagen. Intrinsisch XYZ mit (a, b, c) entspricht extrinsisch ZYX mit (c, b, a).</p>
+      <p><b>Nichtkommutativität:</b> Mit „Reihenfolge umkehren“ ändert sich die Matrix, obwohl jede Achse denselben Winkel behält. Probiere das Preset „90° um x und z“.</p>
+      <p><b>Rechte-Hand-Regel:</b> Zeigt der Daumen der rechten Hand entlang der Achse, geben die gekrümmten Finger den positiven Drehsinn an.</p>
+    </details>
+  </aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+/* ============ 1. MATHE (ohne Bibliothek) ============ */
+const mul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const tr=A=>[0,1,2].map(i=>[0,1,2].map(j=>A[j][i]));
+const mv=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+const I3=()=>[[1,0,0],[0,1,0],[0,0,1]];
+const det=A=>A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1])-A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0])+A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0]);
+function inv(A){ // Adjunkte / Determinante
+  const d=det(A);
+  const cof=(i,j)=>{const r=[0,1,2].filter(k=>k!==i),s=[0,1,2].filter(k=>k!==j);
+    return (A[r[0]][s[0]]*A[r[1]][s[1]]-A[r[0]][s[1]]*A[r[1]][s[0]])*((i+j)%2?-1:1);};
+  return [0,1,2].map(i=>[0,1,2].map(j=>cof(j,i)/d));
+}
+/* Elementardrehung um Achse a (Rechte-Hand-Regel, Spaltenvektoren) */
+function Rot(a,t){const c=Math.cos(t),s=Math.sin(t);
+  if(a==="X")return [[1,0,0],[0,c,-s],[0,s,c]];
+  if(a==="Y")return [[c,0,s],[0,1,0],[-s,0,c]];
+  return [[c,-s,0],[s,c,0],[0,0,1]];}
+/* Zusammensetzen: extrinsisch R=R3R2R1, intrinsisch R=R1R2R3. P = Teilprodukte nach 1., 2., 3. Drehung */
+function compose(order,angDeg,extr){
+  const Rs=order.split("").map((a,i)=>Rot(a,angDeg[i]*Math.PI/180));
+  const P=[Rs[0]];
+  P.push(extr?mul(Rs[1],P[0]):mul(P[0],Rs[1]));
+  P.push(extr?mul(Rs[2],P[1]):mul(P[1],Rs[2]));
+  return {Rs,P,R:P[2]};
+}
+function quat(R){ // Matrix -> Quaternion (w,x,y,z), w>=0
+  const t=R[0][0]+R[1][1]+R[2][2];let w,x,y,z,s;
+  if(t>0){s=Math.sqrt(t+1)*2;w=s/4;x=(R[2][1]-R[1][2])/s;y=(R[0][2]-R[2][0])/s;z=(R[1][0]-R[0][1])/s;}
+  else if(R[0][0]>R[1][1]&&R[0][0]>R[2][2]){s=Math.sqrt(1+R[0][0]-R[1][1]-R[2][2])*2;w=(R[2][1]-R[1][2])/s;x=s/4;y=(R[0][1]+R[1][0])/s;z=(R[0][2]+R[2][0])/s;}
+  else if(R[1][1]>R[2][2]){s=Math.sqrt(1+R[1][1]-R[0][0]-R[2][2])*2;w=(R[0][2]-R[2][0])/s;x=(R[0][1]+R[1][0])/s;y=s/4;z=(R[1][2]+R[2][1])/s;}
+  else{s=Math.sqrt(1+R[2][2]-R[0][0]-R[1][1])*2;w=(R[1][0]-R[0][1])/s;x=(R[0][2]+R[2][0])/s;y=(R[1][2]+R[2][1])/s;z=s/4;}
+  if(w<0){w=-w;x=-x;y=-y;z=-z;}
+  return [w,x,y,z];
+}
+const maxAbs=A=>Math.max(...A.flat().map(Math.abs));
+const sub=(A,B)=>A.map((r,i)=>r.map((v,j)=>v-B[i][j]));
+const near=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-9);
+function selfTest(){
+  const h=Math.PI/2, e=compose("XYZ",[30,40,50],true).R, i=compose("ZYX",[50,40,30],false).R;
+  return [
+    near(mv(Rot("Z",h),[1,0,0]),[0,1,0]),
+    near(mv(Rot("X",h),[0,1,0]),[0,0,1]),
+    near(mv(Rot("Y",h),[0,0,1]),[1,0,0]),
+    maxAbs(sub(e,i))<1e-12 && Math.abs(det(e)-1)<1e-12 && maxAbs(sub(mul(tr(e),e),I3()))<1e-12
+  ];
+}
+
+/* ============ 2. ZUSTAND ============ */
+const $=s=>document.querySelector(s);
+const state={order:"XYZ",ang:[40,25,60],extr:true,active:true,unit:"deg",p:[1,.5,.8],last:2,prev:null,steps:false,arc:true,proj:true};
+let kA=1,anim=null;
+const ORDERS=["XYZ","ZYX","XZY","YXZ","YZX","ZXY","ZYZ","ZXZ"];
+
+/* ============ 3. 3D-SZENE ============ */
+const view=$("#view");
+if(typeof THREE==="undefined"){view.insertAdjacentHTML("afterbegin","<p style='padding:24px'>three.js konnte nicht geladen werden. Bitte Internetverbindung prüfen.</p>");}
+const COL={X:0xd62839,Y:0x14893f,Z:0x1f5eff};
+let renderer,scene,cam,objG,frameB,mid1,mid2,pm,lnA,lnB,arcL,axL;
+let az=.9,el=.45,dist=9;
+function arrow(ax,len,col,r,op){
+  const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:col,transparent:op<1,opacity:op});
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len-.25,10),m);sh.position.y=(len-.25)/2;
+  const hd=new THREE.Mesh(new THREE.ConeGeometry(r*2.6,.25,14),m);hd.position.y=len-.125;
+  g.add(sh,hd);
+  if(ax==="X")g.rotation.z=-Math.PI/2; if(ax==="Z")g.rotation.x=Math.PI/2;
+  return g;
+}
+function label(txt,col){
+  const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");
+  x.font="bold 42px sans-serif";x.fillStyle=col;x.textAlign="center";x.textBaseline="middle";x.fillText(txt,32,34);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
+  s.scale.set(.42,.42,1);return s;
+}
+function frame(len,r,op,names){
+  const g=new THREE.Group();g.matrixAutoUpdate=false;
+  ["X","Y","Z"].forEach((a,i)=>{
+    g.add(arrow(a,len,COL[a],r,op));
+    if(names){const l=label(names[i],["#d62839","#14893f","#1f5eff"][i]);l.position.set(i===0?len+.28:0,i===1?len+.28:0,i===2?len+.28:0);g.add(l);}
+  });
+  return g;
+}
+function buildObject(){
+  const g=new THREE.Group();g.matrixAutoUpdate=false;
+  const lm=new THREE.LineBasicMaterial({color:0x1b2430,transparent:true,opacity:.55});
+  const part=(geo,col,pos,rot)=>{
+    const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:col}));m.position.set(...pos);
+    if(rot)m.rotation.z=rot;
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),lm));g.add(m);};
+  part(new THREE.BoxGeometry(1.6,.7,.5),0x8da2b8,[0,0,0]);
+  part(new THREE.ConeGeometry(.35,.6,20),0xf08a24,[1.1,0,0],-Math.PI/2); // Nase zeigt nach +x
+  part(new THREE.BoxGeometry(.5,2,.06),0x2fa58f,[.1,0,0]);               // Flügel entlang y
+  part(new THREE.BoxGeometry(.4,.08,.55),0x8a5cc2,[-.65,0,.5]);          // Leitwerk nach +z
+  return g;
+}
+function setM(o,R){o.matrix.set(R[0][0],R[0][1],R[0][2],0,R[1][0],R[1][1],R[1][2],0,R[2][0],R[2][1],R[2][2],0,0,0,0,1);o.matrixWorldNeedsUpdate=true;}
+function initScene(){
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);
+  view.prepend(renderer.domElement);
+  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(40,1,.1,100);cam.up.set(0,0,1);
+  scene.add(new THREE.AmbientLight(0xffffff,.75));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(4,-3,8);scene.add(dl);
+  const grid=new THREE.GridHelper(8,16,0x8896a5,0x8896a5);grid.rotation.x=Math.PI/2;grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
+  const fA=frame(2.6,.014,.45,["x","y","z"]);setM(fA,I3());scene.add(fA);
+  objG=buildObject();scene.add(objG);
+  frameB=frame(2.1,.035,1,["x′","y′","z′"]);scene.add(frameB);
+  mid1=frame(1.5,.012,.4);mid2=frame(1.5,.012,.4);scene.add(mid1,mid2);
+  pm=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),new THREE.MeshBasicMaterial({color:0xe8a100}));scene.add(pm);
+  lnA=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7d8896}));
+  lnB=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xe8a100}));
+  arcL=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xe8a100}));
+  axL=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xe8a100,transparent:true,opacity:.6}));
+  scene.add(lnA,lnB,arcL,axL);
+  // Eigene Orbit-Steuerung
+  const cv=renderer.domElement;let drag=null;
+  cv.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";});
+  cv.addEventListener("pointermove",e=>{if(!drag)return;az-=(e.clientX-drag[0])*.007;el=Math.max(-1.5,Math.min(1.5,el+(e.clientY-drag[1])*.007));drag=[e.clientX,e.clientY];});
+  cv.addEventListener("pointerup",()=>{drag=null;cv.style.cursor="grab";});
+  cv.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(4,Math.min(20,dist*Math.exp(e.deltaY*.001)));},{passive:false});
+  new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}).observe(view);
+  (function loop(){cam.position.set(dist*Math.cos(el)*Math.cos(az),dist*Math.cos(el)*Math.sin(az),dist*Math.sin(el));cam.lookAt(0,0,0);renderer.render(scene,cam);requestAnimationFrame(loop);})();
+}
+const V=a=>new THREE.Vector3(a[0],a[1],a[2]);
+function drawScene(c,pA,pB){
+  setM(objG,state.active?c.R:I3());
+  setM(frameB,c.R);
+  setM(mid1,c.P[0]);setM(mid2,c.P[1]);mid1.visible=mid2.visible=state.steps;
+  pm.position.copy(V(pA));
+  const col=j=>[0,1,2].map(i=>c.R[i][j]);
+  const bx=col(0),by=col(1),bz=col(2);
+  const pa=[[0,0,0],[pA[0],0,0],[pA[0],pA[1],0],pA];
+  const s1=bx.map(v=>v*pB[0]),s2=s1.map((v,i)=>v+by[i]*pB[1]);
+  const pb=[[0,0,0],s1,s2,pA];
+  lnA.geometry.setFromPoints(pa.map(V));lnB.geometry.setFromPoints(pb.map(V));
+  lnA.visible=lnB.visible=pm.visible=state.proj;
+  // Drehachse und Bogen der zuletzt verstellten Drehung
+  const i=state.last,e={X:[1,0,0],Y:[0,1,0],Z:[0,0,1]}[state.order[i]];
+  const ax=state.extr||i===0?e:mv(c.P[i-1],e);
+  const h=Math.abs(ax[2])<.9?[0,0,1]:[1,0,0];
+  const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  let u=cr(ax,h);const un=Math.hypot(...u);u=u.map(v=>v/un*1.5);const w=cr(ax,u),pts=[],th=state.ang[i]*kA*Math.PI/180;
+  for(let k=0;k<=48;k++){const t=th*k/48;pts.push(V(u.map((v,j)=>v*Math.cos(t)+w[j]*Math.sin(t))));}
+  arcL.geometry.setFromPoints(pts);axL.geometry.setFromPoints([V(ax.map(v=>-v*2.6)),V(ax.map(v=>v*2.6))]);
+  arcL.visible=axL.visible=state.arc;
+}
+
+/* ============ 4. MATHE-ANZEIGE ============ */
+const f=x=>(Math.abs(x)<5e-4?0:x).toFixed(3).replace("-","−");
+const mat=(M,cols)=>`<span class="mat">${M.map(r=>r.map((v,j)=>`<i${cols?` class="c${j}"`:""}>${f(v)}</i>`).join("")).join("")}</span>`;
+const vec=v=>`<span class="mat v">${v.map(a=>`<i>${f(a)}</i>`).join("")}</span>`;
+const angTxt=a=>state.unit==="deg"?`${Math.round(a*100)/100}°`:`${(a*Math.PI/180).toFixed(3)} rad`;
+const sci=x=>x<1e-15?"0":x.toExponential(1);
+function drawMath(c,pA,pB){
+  const o=state.order.split(""),ang=state.ang.map(a=>a*kA);
+  const Rn=i=>`R<sub>${o[i].toLowerCase()}</sub>(θ<sub>${i+1}</sub>)`;
+  const prod=state.extr?`${Rn(2)} · ${Rn(1)} · ${Rn(0)}`:`${Rn(0)} · ${Rn(1)} · ${Rn(2)}`;
+  const how=state.extr?"Extrinsisch: Die Drehung um θ₁ steht ganz rechts und wirkt zuerst, jeder weitere Faktor kommt links dazu und dreht um die festen Achsen von A."
+                      :"Intrinsisch: Die Faktoren stehen in Drehreihenfolge von links nach rechts, jede Drehung erfolgt um die bereits mitgedrehte Achse.";
+  const R=c.R,Rt=tr(R),d=det(R),e1=maxAbs(sub(mul(Rt,R),I3())),e2=maxAbs(sub(inv(R),Rt));
+  const mid=o[1],m=state.ang[1],proper=o[0]===o[2];
+  const lock=proper?(Math.abs(m)<2||Math.abs(m)>178):Math.abs(Math.abs(m)-90)<2;
+  const q=quat(R),sn=Math.sqrt(Math.max(0,1-q[0]*q[0])),ang2=2*Math.acos(Math.min(1,q[0])),axv=sn<1e-6?[0,0,1]:[q[1]/sn,q[2]/sn,q[3]/sn];
+  const t=selfTest(),tOk=t.every(Boolean);
+  let h=`<h2>Einzelmatrizen</h2>`;
+  o.forEach((a,i)=>{h+=`<div class="eq"><span>${Rn(i)} mit θ<sub>${i+1}</sub> = ${angTxt(ang[i])}</span>${mat(c.Rs[i])}</div>`;});
+  h+=`<h2 style="margin-top:16px">Gesamtmatrix</h2><div class="eq"><span>R = ${prod}</span></div><div class="eq">${mat(R,true)}</div>
+    <p class="note">${how}<br>Die Spalten sind die Achsen <b class="axx">x′</b>, <b class="axy">y′</b>, <b class="axz">z′</b> von B in Koordinaten von A, im 3D-Bild als kräftige Pfeile zu sehen.</p>`;
+  if(state.prev)h+=`<div class="eq"><span>Vorherige Matrix</span>${mat(state.prev)}<span class="chk">größte Abweichung: ${f(maxAbs(sub(R,state.prev)))}</span></div>`;
+  if(lock)h+=`<div class="warn"><b>Gimbal Lock:</b> Der mittlere Winkel (${mid.toLowerCase()}) steht bei ${proper?"0° bzw. 180°":"±90°"}. Die erste und dritte Drehachse fallen zusammen, θ<sub>1</sub> und θ<sub>3</sub> bewirken dann (fast) dieselbe Drehung und ein Freiheitsgrad geht verloren.</div>`;
+  h+=`<h2 style="margin-top:16px">Koordinatentransformation von p</h2>
+    <p class="note">${state.active?"Aktiv: p ist der Punkt am Körper (Koordinaten in B). Seine Lage in A ergibt sich mit R.":"Passiv: p ist ein fester Punkt im Raum (Koordinaten in A). Das System B dreht sich, die Koordinaten in B ergeben sich mit Rᵀ."}</p>
+    <div class="eq"><span>p<sub>A</sub> = R · p<sub>B</sub></span>${mat(R)}·${vec(pB)}=${vec(pA)}</div>
+    <div class="eq"><span>p<sub>B</sub> = Rᵀ · p<sub>A</sub></span>${mat(Rt)}·${vec(pA)}=${vec(pB)}</div>
+    <h2 style="margin-top:16px">Eigenschaften</h2>
+    <div class="checks"><span class="chk ${e1<1e-9?"ok":""}">max |RᵀR − I| = ${sci(e1)}</span><span class="chk ${Math.abs(d-1)<1e-9?"ok":""}">det R = ${d.toFixed(6)}</span><span class="chk ${e2<1e-9?"ok":""}">max |R⁻¹ − Rᵀ| = ${sci(e2)}</span><span class="chk ${tOk?"ok":""}">Selbsttest: ${t.filter(Boolean).length}/${t.length} bestanden</span></div>
+    <details><summary>Quaternion und Achse-Winkel</summary>
+      <p class="mono">q = (w, x, y, z) = (${q.map(f).join(", ")})<br>Achse n = (${axv.map(f).join(", ")})<br>Winkel = ${(ang2*180/Math.PI).toFixed(2)}° (${ang2.toFixed(3)} rad)</p></details>`;
+  $("#math").innerHTML=h;
+  $("#plabel").innerHTML=state.active?"Punkt p<sub>B</sub>":"Punkt p<sub>A</sub>";
+}
+
+/* ============ 5. UI ============ */
+function update(){
+  const c=compose(state.order,state.ang.map(a=>a*kA),state.extr);
+  const p=state.p,pA=state.active?mv(c.R,p):p.slice(),pB=state.active?p.slice():mv(tr(c.R),p);
+  drawMath(c,pA,pB);if(renderer)drawScene(c,pA,pB);
+  $("#modeNote").textContent=state.active?"Aktiv: Der Körper wird gedreht, das System B ist am Körper befestigt.":"Passiv: Der Körper bleibt stehen, nur das Koordinatensystem B wird gedreht.";
+  document.querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(String(state[s.dataset.key])===b.dataset.v))));
+}
+function syncRows(skip){
+  document.querySelectorAll("#angles input").forEach(el=>{
+    if(el===skip)return;const i=+el.dataset.i,rad=state.unit==="rad";
+    if(el.type==="range"){el.min=rad?-Math.PI:-180;el.max=rad?Math.PI:180;el.step=rad?.001:1;}else el.step=rad?.01:1;
+    el.value=rad?(state.ang[i]*Math.PI/180).toFixed(3):Math.round(state.ang[i]*1000)/1000;});
+}
+function buildRows(){
+  const box=$("#angles");box.innerHTML="";
+  state.order.split("").forEach((a,i)=>{
+    const d=document.createElement("div");d.className="arow";
+    d.innerHTML=`<label>θ<sub>${i+1}</sub> um <b class="ax${a.toLowerCase()}">${a.toLowerCase()}</b></label><input type="range" data-i="${i}" aria-label="Winkel ${i+1}"><input type="number" data-i="${i}" aria-label="Winkel ${i+1} Zahl">`;
+    box.appendChild(d);});
+  box.querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{
+    let v=parseFloat(el.value);if(isNaN(v))return;if(state.unit==="rad")v=v*180/Math.PI;
+    const i=+el.dataset.i;state.ang[i]=Math.max(-180,Math.min(180,v));state.last=i;state.prev=null;stopAnim();syncRows(el);update();}));
+  syncRows();
+}
+function stopAnim(){anim=null;kA=1;}
+function play(){const t0=performance.now();anim=true;
+  (function step(t){if(!anim)return;const k=Math.min(1,(t-t0)/2500);kA=k<1?k*k*(3-2*k):1;update();if(k<1)requestAnimationFrame(step);else anim=null;})(t0);}
+function setAll(o){Object.assign(state,o);state.prev=null;stopAnim();$("#order").value=state.order;buildRows();syncPoint();update();}
+function syncPoint(){document.querySelectorAll("[data-p]").forEach(el=>el.value=state.p[+el.dataset.p]);}
+const PRE={
+  z90:{order:"XYZ",ang:[0,0,90],p:[1,0,0],last:2},
+  x90:{order:"XYZ",ang:[90,0,0],p:[0,1,0],last:0},
+  gimbal:{order:"XYZ",ang:[30,90,40],p:[1,.5,.8],last:1,extr:true},
+  nc:{order:"XYZ",ang:[90,0,90],p:[1,.5,.8],last:2,extr:true}
+};
+function init(){
+  ORDERS.forEach(o=>$("#order").add(new Option(o.toLowerCase().split("").join("-"),o)));
+  $("#order").value=state.order;
+  $("#order").addEventListener("change",e=>{state.order=e.target.value;state.prev=null;stopAnim();buildRows();update();});
+  document.querySelectorAll(".seg").forEach(s=>s.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;const v=b.dataset.v,k=s.dataset.key;
+    state[k]=v==="true"?true:v==="false"?false:v;state.prev=null;if(k==="unit")syncRows();update();}));
+  document.querySelectorAll("[data-chk]").forEach(el=>{el.checked=state[el.dataset.chk];el.addEventListener("change",()=>{state[el.dataset.chk]=el.checked;update();});});
+  document.querySelectorAll("[data-p]").forEach(el=>el.addEventListener("input",()=>{const v=parseFloat(el.value);if(!isNaN(v)){state.p[+el.dataset.p]=v;update();}}));
+  document.querySelectorAll("[data-pre]").forEach(b=>b.addEventListener("click",()=>setAll(JSON.parse(JSON.stringify(PRE[b.dataset.pre])))));
+  $("#reset").addEventListener("click",()=>setAll({order:"XYZ",ang:[0,0,0],p:[1,.5,.8],last:0,extr:true,active:true}));
+  $("#play").addEventListener("click",()=>{stopAnim();play();});
+  $("#swap").addEventListener("click",()=>{
+    state.prev=compose(state.order,state.ang,state.extr).R;stopAnim();
+    state.order=state.order.split("").reverse().join("");state.ang.reverse();
+    if(!ORDERS.includes(state.order))$("#order").add(new Option(state.order.toLowerCase().split("").join("-"),state.order));
+    $("#order").value=state.order;buildRows();update();});
+  buildRows();syncPoint();
+  if(typeof THREE!=="undefined")initScene();
+  update();
+}
+init();
+</script>
+</body>
+</html>
