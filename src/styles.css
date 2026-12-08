@@ -59,3 +59,5 @@ details p,details li{color:var(--mute);margin:6px 0}
 #lesson p{margin:6px 0}
 @media (max-width:900px){#app{grid-template-columns:1fr}#view{position:relative;height:56vh}#panel{border-left:0}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.seg.lang button{padding:3px 9px;font-size:12px;font-weight:600;letter-spacing:.04em}

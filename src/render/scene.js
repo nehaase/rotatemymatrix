@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { mul, mv, cross, I3 } from "../math/matrix.js";
 import { AX, DEG } from "../math/rotation.js";
 import { ringAxes, ringFrames, missingAxis } from "../math/gimbal.js";
+import { t } from "../i18n/index.js";
 
 const COL = { X: 0xd62839, Y: 0x14893f, Z: 0x1f5eff }, COLN = [0xd62839, 0x14893f, 0x1f5eff];
 let renderer, scene, cam, objG, frameB, frameC, mid1, mid2, mid3, mid4, pm, lnA, lnB, arcL, axL, missL;
@@ -67,7 +68,8 @@ export function initScene(view) {
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch (e) {
-    view.insertAdjacentHTML("afterbegin", "<p style='padding:24px'>Die 3D-Ansicht konnte nicht gestartet werden (WebGL nicht verfügbar).</p>");
+    const p = document.createElement("p"); p.style.padding = "24px"; p.dataset.i18n = "scene.noWebgl"; p.textContent = t("scene.noWebgl");
+    view.prepend(p);
     return false;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setClearColor(0, 0);

@@ -7,9 +7,10 @@ import { lesson, createGimbalLesson } from "../lessons/gimbalLock.js";
 import { state, rt, md, $ } from "./state.js";
 import { angTxt, orderLabel } from "./format.js";
 import { drawMath, drawEuler } from "./mathView.js";
-import { buildEditor, readDraft, writeDraft, validateDraft, syncEditor } from "./editor.js";
+import { buildEditor, relabelEditor, readDraft, writeDraft, validateDraft, syncEditor } from "./editor.js";
 import { exportText, copyText } from "./export.js";
 import { encodeState, decodeState } from "./permalink.js";
+import { t, setLang, getLang, LANGS, resolveLang, loadStoredLang, storeLang, applyStatic } from "../i18n/index.js";
 
 let lastSols = [];
 let hashTimer = 0;
@@ -43,14 +44,18 @@ export function update() {
   gimbal.drawLive();
   // Im Gimbal Lock die beiden Regler markieren, die auf dieselbe Achse wirken
   const lockNow = isLock(state.order, state.ang);
-  document.querySelectorAll("#angles .arow").forEach((r, i) => { r.classList.toggle("linked", lockNow && i !== 1); r.title = lockNow && i !== 1 ? "Gimbal Lock: θ₁ und θ₃ drehen um dieselbe Achse" : ""; });
+  document.querySelectorAll("#angles .arow").forEach((r, i) => { r.classList.toggle("linked", lockNow && i !== 1); r.title = lockNow && i !== 1 ? t("angles.linkedTitle") : ""; });
   $("#chainBox").hidden = !chain;
   document.querySelectorAll("[data-chk]").forEach(el => { el.checked = !!state[el.dataset.chk]; });
   const gs = gimbalSeq(state.order, state.ang, state.extr), rn = $("#ringNote");
   rn.hidden = !state.rings;
-  if (state.rings) rn.innerHTML = "Von außen nach innen: " + [0, 1, 2].map(m => `Ring ${m + 1} um <b class="ax${gs.seq[m].toLowerCase()}">${gs.seq[m].toLowerCase()}</b> (${angTxt(gs.u[m], state.unit)})`).join(", ") + "." + (state.extr ? " Bei „extrinsisch“ zeigen die Ringe die gleichwertige intrinsische Folge in umgekehrter Reihenfolge." : "") + " Der Körper hängt im innersten Ring.";
-  $("#modeNote").textContent = state.active ? "Aktiv: Der Körper wird gedreht, das System B ist am Körper befestigt." : "Passiv: Der Körper bleibt stehen, nur das Koordinatensystem B wird gedreht.";
-  document.querySelectorAll(".seg").forEach(s => s.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(String(state[s.dataset.key]) === b.dataset.v))));
+  if (state.rings) {
+    const list = [0, 1, 2].map(m => t("rings.item", { n: m + 1, a: gs.seq[m].toLowerCase(), ang: angTxt(gs.u[m], state.unit) })).join(", ");
+    rn.innerHTML = t("rings.note", { list }) + (state.extr ? t("rings.extr") : "") + t("rings.body");
+  }
+  $("#modeNote").textContent = t(state.active ? "settings.modeActive" : "settings.modePassive");
+  document.querySelectorAll("#langSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === getLang())));
+  document.querySelectorAll(".seg[data-key]").forEach(s => s.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(String(state[s.dataset.key]) === b.dataset.v))));
   scheduleHash();
 }
 
@@ -66,7 +71,8 @@ function buildGroup(box, key, g, sym) {
   box.innerHTML = "";
   state.order.split("").forEach((a, i) => {
     const d = document.createElement("div"); d.className = "arow";
-    d.innerHTML = `<label>${sym}<sub>${i + 1}</sub> um <b class="ax${a.toLowerCase()}">${a.toLowerCase()}</b></label><input type="range" data-i="${i}" data-g="${g}" aria-label="Winkel ${sym}${i + 1}"><input type="number" data-i="${i}" data-g="${g}" aria-label="Winkel ${sym}${i + 1} Zahl">`;
+    const n = i + 1;
+    d.innerHTML = `<label>${t("angles.row", { sym, n, a: a.toLowerCase() })}</label><input type="range" data-i="${i}" data-g="${g}" aria-label="${t("angles.rowAria", { sym, n })}"><input type="number" data-i="${i}" data-g="${g}" aria-label="${t("angles.rowAriaNum", { sym, n })}">`;
     box.appendChild(d);
   });
   box.querySelectorAll("input").forEach(el => el.addEventListener("input", () => {
@@ -93,12 +99,31 @@ const PRE = {
   chain: { order: "ZYX", ang: [60, 0, 0], ang2: [0, 45, 0], p: [1, 0, 0], last: 1, lastG: 1, extr: true, chain: true, active: true }
 };
 
+/** Sprache setzen und alle Texte neu zeichnen. persist: Wahl in localStorage merken (nur bei Klick). */
+function applyLang(l, persist) {
+  state.lang = setLang(l);
+  if (persist) storeLang(state.lang);
+  document.documentElement.lang = state.lang;
+  document.title = t("meta.title");
+  applyStatic(document);
+  document.querySelectorAll("#langSeg button").forEach(b => { b.textContent = b.dataset.lang.toUpperCase(); b.title = b.dataset.lang === "de" ? t("lang.de") : t("lang.en"); });
+  relabelEditor();
+  buildRows();
+  gimbal.render();
+}
+
 export function init() {
   ORDERS.forEach(o => $("#order").add(new Option(orderLabel(o), o)));
-  Object.assign(state, decodeState(location.hash));
+  const fromLink = decodeState(location.hash);
+  Object.assign(state, fromLink);
+  state.lang = resolveLang(fromLink.lang, loadStoredLang(), typeof navigator !== "undefined" ? navigator.languages || [navigator.language] : []);
   setOrderSelect(state.order);
+  $("#langSeg").addEventListener("click", e => {
+    const b = e.target.closest("button[data-lang]"); if (!b || !LANGS.includes(b.dataset.lang)) return;
+    applyLang(b.dataset.lang, true); update();
+  });
   $("#order").addEventListener("change", e => { state.order = e.target.value; state.prev = null; md.dirty = false; stopAnim(); buildRows(); update(); });
-  document.querySelectorAll(".seg").forEach(s => s.addEventListener("click", e => {
+  document.querySelectorAll(".seg[data-key]").forEach(s => s.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return; const v = b.dataset.v, k = s.dataset.key;
     state[k] = v === "true" ? true : v === "false" ? false : v; state.prev = null; md.dirty = false; if (k === "unit") syncRows(); update();
   }));
@@ -119,6 +144,7 @@ export function init() {
   });
   // Matrix-Editor
   buildEditor();
+  applyLang(state.lang, false);
   $("#mproj").addEventListener("click", () => { const Q = orthonormalize(readDraft()); if (!Q) return; writeDraft(Q); md.dirty = true; validateDraft(); });
   $("#mapply").addEventListener("click", () => {
     const Q = orthonormalize(readDraft()); if (!Q) return;
@@ -132,8 +158,7 @@ export function init() {
   $("#linkcopy").addEventListener("click", () => copyText($("#linkbox").value, $("#linkcopy"), $("#linkbox")));
   // Lektion (Event-Delegation, da die Inhalte neu gezeichnet werden)
   $("#lessonSec").addEventListener("click", e => { const b = e.target.closest("button[data-lact]"); if (b && !b.disabled) gimbal.action(b.dataset.lact); });
-  gimbal.render();
-  buildRows(); syncPoint();
+  syncPoint();
   initScene($("#view"));
   update();
 }

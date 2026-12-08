@@ -2,7 +2,7 @@
 
 export const DEFAULT_STATE = () => ({
   order: "XYZ", ang: [40, 25, 60], extr: true, active: true, unit: "deg", p: [1, .5, .8], last: 2, lastG: 0, prev: null,
-  steps: false, arc: true, proj: true, rings: false, chain: false, ang2: [25, 35, 0]
+  steps: false, arc: true, proj: true, rings: false, chain: false, ang2: [25, 35, 0], lang: "de"
 });
 
 export const state = DEFAULT_STATE();
