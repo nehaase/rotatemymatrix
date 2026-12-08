@@ -2,13 +2,10 @@
 
 Interaktives Lernwerkzeug im Browser, das Rotationsmatrizen und Koordinatensystemtransformationen im 3D-Raum veranschaulicht. Winkel einstellen, Matrix ablesen, Rotation im 3D-Bild verfolgen.
 
-Eine einzelne HTML-Datei, kein Build-Schritt, keine Installation.
-
 ## Starten
 
-`index.html` im Browser öffnen (Doppelklick genügt). Für three.js und die Schriften wird eine Internetverbindung benötigt (CDN).
-
-Ist GitHub Pages aktiviert, läuft die Seite unter `https://nehaase.github.io/rotatemymatrix/`.
+- **Online:** Ist GitHub Pages aktiviert, läuft die Seite unter `https://nehaase.github.io/rotatemymatrix/`.
+- **Offline als eine Datei:** `npm run build` erzeugt `dist/offline/index.html`. Diese Datei enthält alles (auch three.js) und lässt sich per Doppelklick öffnen und weitergeben. Nur die Schriften kommen weiter aus dem Netz; ohne Verbindung wird eine Systemschrift verwendet. Auf GitHub liegt die Datei nach jedem Lauf als Artefakt `rotatemymatrix-offline` beim Workflow „Tests“, auf Pages unter `…/rotatemymatrix/offline/`.
 
 ## Funktionen
 
@@ -28,6 +25,7 @@ Ist GitHub Pages aktiviert, läuft die Seite unter `https://nehaase.github.io/ro
 - **Matrix selbst eingeben** mit Prüfung auf gültige Rotation (Orthogonalität, Determinante, Spiegelung), Orthonormalisierung und Übernahme als Winkel
 - **Kette A→B→C** mit zweitem System C relativ zu B, R_AC = R_AB · R_BC und schrittweiser Punktumrechnung
 - **Kardanringe** als 3D-Darstellung der Drehfolge, Gimbal Lock ist sichtbar, wenn zwei Ringe in einer Ebene liegen
+- **Lektion Gimbal Lock** in fünf Schritten mit Beweglichkeitsanzeige
 - **Export** der Matrix als NumPy, MATLAB, LaTeX oder Text und **Link** zur aktuellen Einstellung
 
 ## Konventionen
@@ -38,6 +36,45 @@ Ist GitHub Pages aktiviert, läuft die Seite unter `https://nehaase.github.io/ro
 - Aktiv: p_A = R · p_B, passiv: p_B = Rᵀ · p_A
 - Kette: R_AC = R_AB · R_BC, die Winkel φ₁..₃ von C sind relativ zu B gemessen
 
+## Entwicklung
+
+Voraussetzung: Node.js ab 22.12 und npm.
+
+```sh
+npm install        # Abhängigkeiten installieren
+npm run dev        # Entwicklungsserver mit Live-Reload (http://localhost:5173)
+npm test           # alle Tests einmal ausführen (Vitest)
+npm run test:watch # Tests bei jeder Änderung neu ausführen
+npm run build      # dist/ (für GitHub Pages) und dist/offline/index.html (Einzeldatei)
+npm run preview    # den Build lokal ansehen
+```
+
+### Aufbau
+
+```
+index.html          Markup der Seite (Einstiegspunkt für Vite)
+src/main.js         Start: Styles laden, App initialisieren
+src/styles.css      Gestaltung
+src/math/           reine Mathematik, ohne DOM und ohne three.js
+  matrix.js           3×3-Grundoperationen (mul, tr, det, inv, …)
+  rotation.js         Elementardrehungen, compose, Quaternion, Rodrigues, Orthonormalisierung
+  euler.js            Drehfolgen, Rückrechnung Matrix → Winkel, Gimbal Lock
+  gimbal.js           Achsen und Stellungen der Kardanringe, Beweglichkeit
+  selftest.js         Selbsttest, der im Panel angezeigt wird
+src/render/scene.js three.js-Szene: zeichnet nur, setzt die Matrizen aus src/math direkt
+src/ui/             Panel und Steuerung (Zustand, Anzeige, Matrix-Editor, Export, Permalink)
+src/lessons/        Lektionen (derzeit: Gimbal Lock)
+src/i18n/           Sprachdateien (folgt in Phase 2)
+test/               Vitest-Tests für src/math und den Permalink
+```
+
+Regeln: Die gesamte Matrizenrechnung liegt in `src/math` und hat Tests; three.js wird nur zum Zeichnen benutzt, nicht für Rotationsberechnungen. Das Format des Permalinks bleibt kompatibel, ältere Links müssen weiter funktionieren (siehe `test/permalink.test.js`).
+
+### Continuous Integration
+
+- `.github/workflows/test.yml`: bei jedem Push und Pull Request Tests und Build, die Einzeldatei wird als Artefakt hochgeladen.
+- `.github/workflows/deploy.yml`: bei Push auf `main` Tests, Build und Deploy auf GitHub Pages. Dafür muss unter *Settings → Pages* als Quelle „GitHub Actions“ eingestellt sein.
+
 ## Technik
 
-HTML, CSS und JavaScript mit [three.js](https://threejs.org/) (r128, per CDN) für die 3D-Darstellung. Die gesamte Matrizenrechnung steht im eigenen Code und nutzt keine Rotationsfunktionen der Bibliothek. Die Rückrechnung wurde für alle zwölf Drehfolgen mit Zufallswinkeln gegen die Vorwärtsrechnung geprüft.
+Vite mit ES-Modulen, [three.js](https://threejs.org/) r128 (npm-Paket `three@0.128.0`) für die 3D-Darstellung, Vitest für Tests, `vite-plugin-singlefile` für die Offline-Datei. Die gesamte Matrizenrechnung steht im eigenen Code und nutzt keine Rotationsfunktionen der Bibliothek. Die Rückrechnung wird für alle zwölf Drehfolgen mit 10.000 Zufallsfällen gegen die Vorwärtsrechnung geprüft.
