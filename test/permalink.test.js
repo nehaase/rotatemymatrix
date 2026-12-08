@@ -1,0 +1,39 @@
+import { describe, it, expect } from "vitest";
+import { encodeState, decodeState } from "../src/ui/permalink.js";
+import { DEFAULT_STATE } from "../src/ui/state.js";
+
+const KEYS = ["order", "ang", "extr", "active", "unit", "p", "chain", "ang2", "steps", "arc", "proj", "rings"];
+
+describe("Permalink", () => {
+  it("Standardzustand ergibt das bekannte Format", () => {
+    expect(encodeState(DEFAULT_STATE())).toBe("o=XYZ&a=40,25,60&e=1&m=1&u=deg&p=1,0.5,0.8&c=0&b=25,35,0&s=0&w=1&j=1&g=0");
+  });
+  it("Kodieren und Dekodieren ergibt denselben Zustand", () => {
+    const s = { ...DEFAULT_STATE(), order: "ZXZ", ang: [-12.5, 170, 3], extr: false, active: false, unit: "rad", p: [-1, 2, 0.25], chain: true, ang2: [1, 2, 3], steps: true, arc: false, proj: false, rings: true };
+    const d = decodeState("#" + encodeState(s));
+    for (const k of KEYS) expect(d[k]).toEqual(s[k]);
+  });
+  it("rundet auf drei Nachkommastellen", () => {
+    const d = decodeState(encodeState({ ...DEFAULT_STATE(), ang: [1.23456, 0, 0] }));
+    expect(d.ang[0]).toBe(1.235);
+  });
+  it("bestehende Links aus der Einzeldatei-Version bleiben gültig", () => {
+    const d = decodeState("#o=ZYX&a=60,0,0&e=1&m=1&u=deg&p=1,0,0&c=1&b=0,45,0&s=0&w=1&j=1&g=0");
+    expect(d).toEqual({ order: "ZYX", ang: [60, 0, 0], ang2: [0, 45, 0], p: [1, 0, 0], extr: true, active: true, chain: true, steps: false, arc: true, proj: true, rings: false, unit: "deg" });
+  });
+  it("akzeptiert auch Folgen außerhalb des Menüs (z. B. XYX)", () => {
+    expect(decodeState("o=XYX").order).toBe("XYX");
+  });
+  it("Teil-Links setzen nur die enthaltenen Felder", () => {
+    expect(decodeState("#a=10,20,30")).toEqual({ ang: [10, 20, 30] });
+  });
+  it("ignoriert ungültige Werte und begrenzt Winkel auf ±180°", () => {
+    const d = decodeState("#o=XXY&a=1,2&b=400,-999,5&p=a,b,c&u=grad&e=1");
+    expect(d).toEqual({ ang2: [180, -180, 5], extr: true });
+  });
+  it("leerer oder fehlender Hash ergibt nichts", () => {
+    expect(decodeState("")).toEqual({});
+    expect(decodeState("#")).toEqual({});
+    expect(decodeState(undefined)).toEqual({});
+  });
+});
