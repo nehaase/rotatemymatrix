@@ -26,7 +26,9 @@ Interaktives Lernwerkzeug im Browser, das Rotationsmatrizen und Koordinatensyste
 - **Matrix selbst eingeben** mit Prüfung auf gültige Rotation (Orthogonalität, Determinante, Spiegelung), Orthonormalisierung und Übernahme als Winkel
 - **Kette A→B→C** mit zweitem System C relativ zu B, R_AC = R_AB · R_BC und schrittweiser Punktumrechnung
 - **Kardanringe** als 3D-Darstellung der Drehfolge, Gimbal Lock ist sichtbar, wenn zwei Ringe in einer Ebene liegen
-- **Lektion Gimbal Lock** in fünf Schritten mit Beweglichkeitsanzeige
+- **Geführte Lektionen** (acht Stück): Eine Achse, Matrix lesen, Nichtkommutativität, Aktiv und passiv, Intrinsisch und extrinsisch, Punkt umrechnen, Gimbal Lock, Kette A→B→C. Jeder Schritt prüft sein Ziel automatisch und gibt Rückmeldung; Tipp und „Lösung zeigen“ helfen weiter.
+- **Lageaufgaben** („Bringe das Objekt in diese Lage“): Die Ziellage erscheint halbtransparent, geprüft wird der Drehwinkel zwischen Ist- und Ziellage (Toleranz einstellbar, Standard 3°), nicht die Gleichheit der Winkel. Jede Winkelkombination, die dieselbe Lage ergibt, zählt.
+- **Lernfortschritt** pro Lektion im Browser gespeichert, mit Übersicht der erledigten Lektionen
 - **Export** der Matrix als NumPy, MATLAB, LaTeX oder Text und **Link** zur aktuellen Einstellung
 
 ## Konventionen
@@ -61,10 +63,12 @@ src/math/           reine Mathematik, ohne DOM und ohne three.js
   rotation.js         Elementardrehungen, compose, Quaternion, Rodrigues, Orthonormalisierung
   euler.js            Drehfolgen, Rückrechnung Matrix → Winkel, Gimbal Lock
   gimbal.js           Achsen und Stellungen der Kardanringe, Beweglichkeit
+  compare.js          Drehwinkel zwischen zwei Lagen, Punkt- und Vektorvergleich
+  frames.js           Einstellungen -> alle Matrizen und Punktkoordinaten
   selftest.js         Selbsttest, der im Panel angezeigt wird
 src/render/scene.js three.js-Szene: zeichnet nur, setzt die Matrizen aus src/math direkt
 src/ui/             Panel und Steuerung (Zustand, Anzeige, Matrix-Editor, Export, Permalink)
-src/lessons/        Lektionen (derzeit: Gimbal Lock)
+src/lessons/        Lektionssystem (engine.js), Lektionen (catalog.js, gimbalLock.js), Fortschritt (progress.js)
 src/i18n/           Zweisprachigkeit: de.json, en.json und t() zum Nachschlagen
 test/               Vitest-Tests für src/math und den Permalink
 ```
@@ -76,6 +80,10 @@ Kein sichtbarer Text steht im Code oder in `index.html`. Statische Elemente trag
 Sprachwahl: Link-Parameter `l=de|en` vor gespeicherter Wahl (localStorage) vor Browsersprache; ist diese weder Deutsch noch Englisch, gilt Englisch.
 
 Regeln: Die gesamte Matrizenrechnung liegt in `src/math` und hat Tests; three.js wird nur zum Zeichnen benutzt, nicht für Rotationsberechnungen. Das Format des Permalinks bleibt kompatibel, ältere Links müssen weiter funktionieren (siehe `test/permalink.test.js`).
+
+### Lektionen schreiben
+
+Eine Lektion ist ein Objekt in `src/lessons/catalog.js` mit `id`, `title`, `summary`, `setup` und `steps`. Ein Schritt hat `title` und `text`, optional `hint`, `setup` (Zustand beim Betreten), `acts` (Buttons) und ein Ziel: `target` (Ziellage als Matrix), `goal` (Funktion oder `"action"`) oder beides. Jede Aufgabe braucht eine `solution`; `test/lessons.test.js` spielt alle Lektionen durch und prüft, dass das Ziel beim Betreten offen ist und die Lösung es erfüllt. Der Aufbau ist in `src/lessons/engine.js` beschrieben.
 
 ### Continuous Integration
 
