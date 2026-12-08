@@ -32,6 +32,8 @@ Interaktives Lernwerkzeug im Browser, das Rotationsmatrizen und Koordinatensyste
 - **Üben** mit Zufallsaufgaben: Lage erreichen, Matrix erzeugen, Punkt umrechnen, Matrix erkennen (oder gemischt), in drei Stufen (eine Achse; zwei Achsen mit 90°-Schritten; beliebige Winkel). Jede Aufgabe hat eine Nummer (Seed) und steht im Link (`q=Typ,Stufe,Seed`), lässt sich also genau wiederholen. Anzeige von Versuchen, Fehlern, Zeit und Serie; drei gestufte Tipps; nach dem Lösen eine Musterlösung mit Rechenweg. Geprüft wird über die Matrix: Jede Reihenfolge und jeder Winkelsatz mit derselben Matrix zählt.
 - **Export** der Matrix als NumPy, MATLAB, LaTeX oder Text und **Link** zur aktuellen Einstellung
 
+- **Arbeitsblatt:** „Arbeitsblatt erstellen“ erzeugt eine druckoptimierte A4-Seite – entweder zur aktuellen Einstellung (auch Roboterarm und Kamera) oder als Aufgabensatz aus dem Übungsgenerator (Typ, Stufe, Anzahl, Satz-Nr./Seed, reproduzierbar). Mit 3D-Ansicht als Bild, Matrizen in KaTeX und getrennter Lösungsseite am Ende; als PDF über den Druckdialog speichern. In beiden Sprachen.
+
 **Anwendungsszenarien** (Auswahl „Szenario“; die Drehmathematik bleibt dieselbe, Translation und 4×4-Matrizen nur dort, wo sie gebraucht werden)
 - **Flugzeug:** Gier ψ, Nick θ, Roll φ als z-y-x intrinsisch (fest). Achsenlage umschaltbar zwischen Standard (x vorn, y links, z oben) und Luftfahrt-Norm DIN 9300 / ISO 1151 (x vorn, y rechts, z unten), mit Hinweis auf die Unterschiede.
 - **Roboterarm:** drei Drehgelenke, editierbare DH-Tabelle (θ, d, a, α) in klassischer Konvention A_i = Rot_z(θ)·Trans_z(d)·Trans_x(a)·Rot_x(α), homogene 4×4-Matrizen je Gelenk, Gesamttransformation T_03, Endeffektor-Position und -Orientierung; Export von T_03.
@@ -82,7 +84,7 @@ src/math/           reine Mathematik, ohne DOM und ohne three.js
   imu.js              DeviceOrientation-Matrix, Simulation
   selftest.js         Selbsttest, der im Panel angezeigt wird
 src/render/scene.js three.js-Szene: zeichnet nur, setzt die Matrizen aus src/math direkt
-src/ui/             Panel und Steuerung (Zustand, Anzeige, Matrix-Editor, Export, Permalink, Übungsmodus, Szenarien)
+src/ui/             Panel und Steuerung (Zustand, Anzeige, Matrix-Editor, Export, Permalink, Übungsmodus, Szenarien, Arbeitsblatt)
 src/lessons/        Lektionssystem (engine.js), Lektionen (catalog.js, gimbalLock.js), Fortschritt (progress.js)
 src/i18n/           Zweisprachigkeit: de.json, en.json und t() zum Nachschlagen
 test/               Vitest-Tests für src/math und den Permalink
@@ -107,4 +109,4 @@ Eine Lektion ist ein Objekt in `src/lessons/catalog.js` mit `id`, `title`, `summ
 
 ## Technik
 
-Vite mit ES-Modulen, [three.js](https://threejs.org/) r128 (npm-Paket `three@0.128.0`) für die 3D-Darstellung, Vitest für Tests, `vite-plugin-singlefile` für die Offline-Datei. Die gesamte Matrizenrechnung steht im eigenen Code und nutzt keine Rotationsfunktionen der Bibliothek. Die Rückrechnung wird für alle zwölf Drehfolgen mit 10.000 Zufallsfällen gegen die Vorwärtsrechnung geprüft.
+Vite mit ES-Modulen, [three.js](https://threejs.org/) r128 (npm-Paket `three@0.128.0`) für die 3D-Darstellung, [KaTeX](https://katex.org/) für den Formelsatz auf dem Arbeitsblatt (nur woff2-Schriften werden eingebunden), Vitest für Tests, `vite-plugin-singlefile` für die Offline-Datei. Die gesamte Matrizenrechnung steht im eigenen Code und nutzt keine Rotationsfunktionen der Bibliothek. Die Rückrechnung wird für alle zwölf Drehfolgen mit 10.000 Zufallsfällen gegen die Vorwärtsrechnung geprüft.
