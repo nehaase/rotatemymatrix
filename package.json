@@ -1,0 +1,25 @@
+{
+  "name": "rotatemymatrix",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Interaktives Lernwerkzeug für Rotationsmatrizen und Koordinatentransformationen",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "vite build && vite build --mode single",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "0.128.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
