@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rotationsmatrizen verstehen</title>
+<meta name="claude:search" content="Interaktives 3D-Lernwerkzeug zu Rotationsmatrizen und Koordinatentransformationen. Man stellt Winkel und Drehreihenfolge ein und sieht Matrizen, ein gedrehtes Koordinatensystem, Kardanringe und die Umrechnung eines Punktes. Heller Aufbau mit 3D-Ansicht links und Rechenpanel rechts. Auch als Euler-Winkel-Rechner, Gimbal-Lock-Demo oder Rotationsmatrix-Visualisierung bekannt.">
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -31,14 +33,19 @@ section{border-top:1px solid var(--line);padding:16px 0}
 .seg button{border:0;background:transparent;color:var(--ink);padding:5px 12px;font:inherit;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 button.btn,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
-button.btn:hover{border-color:var(--accent)}
+button.btn:hover:not(:disabled){border-color:var(--accent)}
+button.btn:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .arow{display:grid;grid-template-columns:78px 1fr 78px;gap:10px;align-items:center;margin-bottom:6px}
 .arow input[type=range]{width:100%;accent-color:var(--accent)}
-input[type=number]{width:100%;font:inherit;font-family:"JetBrains Mono",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+input[type=number],input.linkbox{width:100%;font:inherit;font-family:"JetBrains Mono",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+input.linkbox{font-size:12px;flex:1;min-width:180px;width:auto}
+textarea.code{width:100%;font:12px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;resize:vertical}
 .axx{color:var(--x)}.axy{color:var(--y)}.axz{color:var(--z)}
 .note{background:var(--bg);border-radius:8px;padding:9px 12px;color:var(--mute);font-size:13px;margin:6px 0 0}
-.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:9px 12px;margin:10px 0}
+.note.good{color:var(--ok)}
+.note.bad,.warn{background:var(--warnbg);color:var(--warn)}
+.warn{border-radius:8px;padding:9px 12px;margin:10px 0}
 .mat{display:inline-grid;grid-template-columns:repeat(3,auto);gap:1px 12px;padding:2px 10px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:7px;text-align:right;vertical-align:middle;margin:3px 0}
 .mat.v{grid-template-columns:auto}
 .mat i{font-style:normal}
@@ -49,6 +56,11 @@ input[type=number]{width:100%;font:inherit;font-family:"JetBrains Mono",monospac
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 details p,details li{color:var(--mute);margin:6px 0}
 .pt{display:flex;gap:8px;align-items:center}.pt input{width:70px}
+.mgrid{display:inline-grid;grid-template-columns:repeat(3,92px);gap:6px}
+.mgrid input{text-align:right}
+.sol{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0}
+.chainbox{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.chainbox[hidden]{display:none}
 @media (max-width:900px){#app{grid-template-columns:1fr}#view{position:relative;height:56vh}#panel{border-left:0}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -66,6 +78,7 @@ details p,details li{color:var(--mute);margin:6px 0}
         <li>Spaltenvektoren: p′ = R · p. Die Spalten von R sind die Achsen x′, y′, z′ des gedrehten Systems B in Koordinaten von A.</li>
         <li>Eulerfolge: θ<sub>1</sub>, θ<sub>2</sub>, θ<sub>3</sub> gehören zur ersten, zweiten, dritten Drehachse der gewählten Reihenfolge.</li>
         <li>Extrinsisch: R = R<sub>3</sub>·R<sub>2</sub>·R<sub>1</sub>. Intrinsisch: R = R<sub>1</sub>·R<sub>2</sub>·R<sub>3</sub>.</li>
+        <li>Kette A→B→C: R<sub>AC</sub> = R<sub>AB</sub> · R<sub>BC</sub>. Die Winkel φ<sub>1..3</sub> des Systems C sind relativ zu B gemessen.</li>
       </ul>
     </details>
 
@@ -87,6 +100,11 @@ details p,details li{color:var(--mute);margin:6px 0}
       <h2>Winkel</h2>
       <div id="angles"></div>
       <div class="row" style="margin-top:12px">
+        <label class="chk"><input type="checkbox" data-chk="chain"> Kette A→B→C: zweites System C relativ zu B</label></div>
+      <div class="chainbox" id="chainBox" hidden>
+        <div id="angles2"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
         <span class="lbl" id="plabel">Punkt p</span>
         <span class="pt"><input type="number" step="0.1" data-p="0" aria-label="x"><input type="number" step="0.1" data-p="1" aria-label="y"><input type="number" step="0.1" data-p="2" aria-label="z"></span></div>
       <div class="row">
@@ -97,20 +115,55 @@ details p,details li{color:var(--mute);margin:6px 0}
         <button class="btn" data-pre="z90">90° um z</button>
         <button class="btn" data-pre="x90">90° um x</button>
         <button class="btn" data-pre="gimbal">Gimbal Lock</button>
-        <button class="btn" data-pre="nc">90° um x und z</button></div>
+        <button class="btn" data-pre="nc">90° um x und z</button>
+        <button class="btn" data-pre="chain">Kette A→B→C</button></div>
       <div class="row">
         <label class="chk"><input type="checkbox" data-chk="steps"> Zwischenstellungen</label>
         <label class="chk"><input type="checkbox" data-chk="arc" checked> Drehachse und Bogen</label>
-        <label class="chk"><input type="checkbox" data-chk="proj" checked> Projektionen von p</label></div>
+        <label class="chk"><input type="checkbox" data-chk="proj" checked> Projektionen von p</label>
+        <label class="chk"><input type="checkbox" data-chk="rings"> Kardanringe</label></div>
+      <div id="ringNote" class="note" hidden></div>
     </section>
 
     <section id="math"></section>
+
+    <section>
+      <h2>Rückrechnung: Matrix → Winkel</h2>
+      <div id="eulerOut"></div>
+    </section>
+
+    <section>
+      <h2>Matrix selbst eingeben</h2>
+      <p class="note" style="margin-top:0">Trage neun Werte ein. Das Tool prüft, ob es eine Drehung ist, und rechnet sie in Winkel der gewählten Reihenfolge um. Zeilenweise: erste Zeile = x-Komponenten der Spalten.</p>
+      <div class="row" style="margin-top:10px"><span class="mgrid" id="mgrid"></span></div>
+      <div id="mstat" class="note" role="status"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="mproj">Orthonormalisieren</button>
+        <button class="btn" id="mapply">Als Winkel übernehmen</button>
+        <button class="btn" id="mreset">Aktuelle Matrix laden</button></div>
+    </section>
+
+    <section>
+      <h2>Export und Teilen</h2>
+      <div class="row"><span class="lbl">Format</span>
+        <select id="expfmt" aria-label="Exportformat">
+          <option value="numpy">NumPy (Python)</option><option value="matlab">MATLAB</option><option value="latex">LaTeX</option><option value="text">Text</option></select>
+        <button class="btn" id="expcopy">Kopieren</button></div>
+      <textarea id="exptxt" class="code" readonly rows="9" aria-label="Exportierte Matrix"></textarea>
+      <div class="row" style="margin-top:12px">
+        <input id="linkbox" class="linkbox" readonly aria-label="Link zu dieser Einstellung">
+        <button class="btn" id="linkcopy">Link kopieren</button></div>
+      <p class="note" style="margin-top:0">Der Link speichert Reihenfolge, Winkel, Schalter und Punkt. Wer ihn öffnet, sieht genau diese Einstellung.</p>
+    </section>
 
     <details><summary>Erklärungen</summary>
       <p><b>Aktiv und passiv:</b> Aktiv wird der Körper mit R gedreht (p_A = R · p_B). Passiv bleibt der Körper stehen und das Koordinatensystem dreht sich, die Koordinaten des festen Punkts ändern sich mit Rᵀ (p_B = Rᵀ · p_A).</p>
       <p><b>Intrinsisch und extrinsisch:</b> Dieselben drei Zahlen ergeben je nach Lesart unterschiedliche Endlagen. Intrinsisch XYZ mit (a, b, c) entspricht extrinsisch ZYX mit (c, b, a).</p>
       <p><b>Nichtkommutativität:</b> Mit „Reihenfolge umkehren“ ändert sich die Matrix, obwohl jede Achse denselben Winkel behält. Probiere das Preset „90° um x und z“.</p>
       <p><b>Rechte-Hand-Regel:</b> Zeigt der Daumen der rechten Hand entlang der Achse, geben die gekrümmten Finger den positiven Drehsinn an.</p>
+      <p><b>Kette A→B→C:</b> Ein zweites System C wird relativ zu B gedreht. Die Matrizen werden von links nach rechts verkettet: R_AC = R_AB · R_BC. Die Kette aus zwei Euler-Folgen ist wieder eine Drehung und lässt sich unter „Rückrechnung“ als einzelne Winkelfolge schreiben.</p>
+      <p><b>Kardanringe und Gimbal Lock:</b> Ein Kardanrahmen dreht den Körper in drei ineinander gelagerten Ringen. Der äußere Ring dreht um die erste Achse, jeder weitere Ring um eine Achse, die vom Ring davor mitgenommen wird. Das entspricht genau der intrinsischen Drehfolge. Steht der mittlere Ring bei 90°, liegen äußerer und innerer Ring in einer Ebene: Beide drehen dann um dieselbe Achse und ein Freiheitsgrad geht verloren.</p>
+      <p><b>Rückrechnung:</b> Zu fast jeder Matrix gibt es zwei Winkelfolgen, die sie erzeugen. Beim Gimbal Lock gibt es unendlich viele, weil nur die Summe oder Differenz von θ₁ und θ₃ feststeht. Das Tool setzt dann θ₃ = 0.</p>
     </details>
   </aside>
 </main>
@@ -123,6 +176,8 @@ const mul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j])
 const tr=A=>[0,1,2].map(i=>[0,1,2].map(j=>A[j][i]));
 const mv=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
 const I3=()=>[[1,0,0],[0,1,0],[0,0,1]];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const det=A=>A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1])-A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0])+A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0]);
 function inv(A){ // Adjunkte / Determinante
   const d=det(A);
@@ -155,27 +210,101 @@ function quat(R){ // Matrix -> Quaternion (w,x,y,z), w>=0
 const maxAbs=A=>Math.max(...A.flat().map(Math.abs));
 const sub=(A,B)=>A.map((r,i)=>r.map((v,j)=>v-B[i][j]));
 const near=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-9);
+
+/* --- Rückrechnung Matrix -> Euler-Winkel (alle Folgen, beide Lösungen) ---
+   Intrinsisch R = R_i(t1) R_j(t2) R_k(t3). Mit u = R e_k = R_i(t1) R_j(t2) e_k folgt:
+   Tait-Bryan (i,j,k verschieden), s = eps(i,j,k):  u = ( s sin t2 | -s cos t2 sin t1 | cos t2 cos t1 ) in (i,j,k)
+   Proper Euler (i = k), l = dritte Achse, s = eps(i,j,l):  R[i][i] = cos t2,  R[j][i] = sin t2 sin t1,  R[l][i] = -s sin t2 cos t1
+   t3 ergibt sich danach aus M = R_j(t2)^T R_i(t1)^T R = R_k(t3). */
+const AX={X:0,Y:1,Z:2};
+const eps3=(i,j,k)=>((j-i)*(k-j)*(k-i))/2;
+const wrapPi=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI;};
+const clamp1=x=>Math.max(-1,Math.min(1,x));
+function eulerIntrinsic(R,seq){
+  const i=AX[seq[0]],j=AX[seq[1]],k=AX[seq[2]],proper=i===k,TOL=1e-6;
+  const p=(k+1)%3,q=(k+2)%3;
+  const third=(t1,t2)=>{const M=mul(tr(Rot(seq[1],t2)),mul(tr(Rot(seq[0],t1)),R));return Math.atan2(M[q][p],M[p][p]);};
+  const gimbal=t2=>{ // t3 := 0, dann ist R Rb(t2)^T = Ra(t1)
+    const N=mul(R,tr(Rot(seq[1],t2))),pp=(i+1)%3,qq=(i+2)%3;
+    return [{ang:[Math.atan2(N[qq][pp],N[pp][pp]),t2,0],gimbal:true}];};
+  const out=[];
+  if(!proper){
+    const s=eps3(i,j,k),t2a=Math.asin(clamp1(s*R[i][k]));
+    if(Math.abs(Math.cos(t2a))<TOL)return gimbal(t2a);
+    [t2a,wrapPi(Math.PI-t2a)].forEach(t2=>{const sg=Math.sign(Math.cos(t2));
+      const t1=Math.atan2(-s*R[j][k]*sg,R[k][k]*sg);
+      out.push({ang:[t1,t2,third(t1,t2)],gimbal:false});});
+  }else{
+    const l=3-i-j,s=eps3(i,j,l),t2a=Math.acos(clamp1(R[i][i]));
+    if(Math.sin(t2a)<TOL)return gimbal(t2a);
+    [t2a,-t2a].forEach(t2=>{const sg=Math.sign(Math.sin(t2));
+      const t1=Math.atan2(R[j][i]*sg,-s*R[l][i]*sg);
+      out.push({ang:[t1,t2,third(t1,t2)],gimbal:false});});
+  }
+  return out;
+}
+/* Extrinsisch (a,b,c; t1,t2,t3) ist dieselbe Drehung wie intrinsisch (c,b,a; t3,t2,t1). */
+function eulerSolutions(R,order,extr){
+  const seq=extr?order.split("").reverse().join(""):order;
+  return eulerIntrinsic(R,seq).map(s=>({gimbal:s.gimbal,ang:(extr?s.ang.slice().reverse():s.ang).map(a=>a*180/Math.PI)}));
+}
+const wrapDeg=a=>wrapPi(a*Math.PI/180)*180/Math.PI;
+function pickNearest(sols,cur){ // Lösung mit dem kleinsten Winkelabstand zu den aktuellen Reglern
+  const d=s=>s.ang.reduce((t,a,i)=>t+Math.abs(wrapDeg(a-cur[i])),0);
+  return sols.reduce((b,s)=>d(s)<d(b)?s:b,sols[0]);
+}
+/* Nächstliegende saubere Drehung: Gram-Schmidt auf Spalte 1 und 2, Spalte 3 = Kreuzprodukt */
+function orthonormalize(M){
+  const col=j=>[M[0][j],M[1][j],M[2][j]];
+  const nrm=v=>{const n=Math.hypot(...v);return n<1e-12?null:v.map(a=>a/n);};
+  const c0=nrm(col(0));if(!c0)return null;
+  const b=col(1),d=dot(b,c0),c1=nrm(b.map((a,i)=>a-d*c0[i]));if(!c1)return null;
+  const c2=cross(c0,c1);
+  return [0,1,2].map(i=>[c0[i],c1[i],c2[i]]);
+}
+/* Kardanringe: dieselbe Endlage als intrinsische Folge. Liefert Folge und Winkel. */
+function gimbalSeq(order,angDeg,extr){
+  return extr?{seq:order.split("").reverse().join(""),u:angDeg.slice().reverse()}:{seq:order,u:angDeg.slice()};
+}
 function selfTest(){
-  const h=Math.PI/2, e=compose("XYZ",[30,40,50],true).R, i=compose("ZYX",[50,40,30],false).R;
+  const h=Math.PI/2,e=compose("XYZ",[30,40,50],true).R,i=compose("ZYX",[50,40,30],false).R;
+  const orders=["XYZ","ZYX","XZY","YXZ","YZX","ZXY","ZYZ","ZXZ","XYX","YXY","XZX","YZY"];
+  const sets=[[30,40,50],[-120,10,75],[170,-60,-100],[20,90,35],[20,0,35],[-45,-90,10],[10,180,20]];
+  let round=true,rings=true;
+  orders.forEach(o=>[true,false].forEach(x=>sets.forEach(a=>{
+    const R=compose(o,a,x).R;
+    eulerSolutions(R,o,x).forEach(s=>{if(maxAbs(sub(compose(o,s.ang,x).R,R))>1e-9)round=false;});
+    const g=gimbalSeq(o,a,x),F=mul(mul(Rot(g.seq[0],g.u[0]*Math.PI/180),Rot(g.seq[1],g.u[1]*Math.PI/180)),Rot(g.seq[2],g.u[2]*Math.PI/180));
+    if(maxAbs(sub(F,R))>1e-12)rings=false;})));
+  const noisy=[[1.01,.02,-.01],[.01,.98,.03],[-.02,.01,1.02]],O=orthonormalize(noisy);
   return [
     near(mv(Rot("Z",h),[1,0,0]),[0,1,0]),
     near(mv(Rot("X",h),[0,1,0]),[0,0,1]),
     near(mv(Rot("Y",h),[0,0,1]),[1,0,0]),
-    maxAbs(sub(e,i))<1e-12 && Math.abs(det(e)-1)<1e-12 && maxAbs(sub(mul(tr(e),e),I3()))<1e-12
+    maxAbs(sub(e,i))<1e-12&&Math.abs(det(e)-1)<1e-12&&maxAbs(sub(mul(tr(e),e),I3()))<1e-12,
+    round,rings,
+    !!O&&Math.abs(det(O)-1)<1e-12&&maxAbs(sub(mul(tr(O),O),I3()))<1e-12
   ];
 }
+let TESTS=null;const tests=()=>TESTS||(TESTS=selfTest());
 
 /* ============ 2. ZUSTAND ============ */
 const $=s=>document.querySelector(s);
-const state={order:"XYZ",ang:[40,25,60],extr:true,active:true,unit:"deg",p:[1,.5,.8],last:2,prev:null,steps:false,arc:true,proj:true};
+const state={order:"XYZ",ang:[40,25,60],extr:true,active:true,unit:"deg",p:[1,.5,.8],last:2,lastG:0,prev:null,
+  steps:false,arc:true,proj:true,rings:false,chain:false,ang2:[25,35,0]};
 let kA=1,anim=null;
 const ORDERS=["XYZ","ZYX","XZY","YXZ","YZX","ZXY","ZYZ","ZXZ"];
+const OPEN={};           // gemerkte Zustände der Aufklapp-Bereiche
+const md={dirty:false};  // Matrix-Editor: Entwurf weicht von R ab
+const validOrder=o=>/^[XYZ]{3}$/.test(o||"")&&o[0]!==o[1]&&o[1]!==o[2];
+const orderLabel=o=>o.toLowerCase().split("").join("-");
+function ensureOrder(o){if(![...$("#order").options].some(x=>x.value===o))$("#order").add(new Option(orderLabel(o),o));}
 
 /* ============ 3. 3D-SZENE ============ */
 const view=$("#view");
 if(typeof THREE==="undefined"){view.insertAdjacentHTML("afterbegin","<p style='padding:24px'>three.js konnte nicht geladen werden. Bitte Internetverbindung prüfen.</p>");}
-const COL={X:0xd62839,Y:0x14893f,Z:0x1f5eff};
-let renderer,scene,cam,objG,frameB,mid1,mid2,pm,lnA,lnB,arcL,axL;
+const COL={X:0xd62839,Y:0x14893f,Z:0x1f5eff},COLN=[0xd62839,0x14893f,0x1f5eff];
+let renderer,scene,cam,objG,frameB,frameC,mid1,mid2,mid3,mid4,pm,lnA,lnB,arcL,axL,rings=[];
 let az=.9,el=.45,dist=9;
 function arrow(ax,len,col,r,op){
   const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:col,transparent:op<1,opacity:op});
@@ -212,6 +341,15 @@ function buildObject(){
   part(new THREE.BoxGeometry(.4,.08,.55),0x8a5cc2,[-.65,0,.5]);          // Leitwerk nach +z
   return g;
 }
+function buildRings(){ // drei ineinander gelagerte Ringe, außen -> innen
+  [2.25,1.95,1.65].forEach(r=>{
+    const g=new THREE.Group();g.matrixAutoUpdate=false;g.visible=false;
+    const mat=new THREE.MeshLambertMaterial({color:0x888888});
+    const torus=new THREE.Mesh(new THREE.TorusGeometry(r,.035,10,96),mat);
+    const pv=[0,1].map(()=>new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),mat));
+    g.add(torus,pv[0],pv[1]);scene.add(g);rings.push({g,torus,pv,r,mat});
+  });
+}
 function setM(o,R){o.matrix.set(R[0][0],R[0][1],R[0][2],0,R[1][0],R[1][1],R[1][2],0,R[2][0],R[2][1],R[2][2],0,0,0,0,1);o.matrixWorldNeedsUpdate=true;}
 function initScene(){
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -223,7 +361,9 @@ function initScene(){
   const fA=frame(2.6,.014,.45,["x","y","z"]);setM(fA,I3());scene.add(fA);
   objG=buildObject();scene.add(objG);
   frameB=frame(2.1,.035,1,["x′","y′","z′"]);scene.add(frameB);
-  mid1=frame(1.5,.012,.4);mid2=frame(1.5,.012,.4);scene.add(mid1,mid2);
+  frameC=frame(1.6,.03,.8,["x″","y″","z″"]);frameC.visible=false;scene.add(frameC);
+  mid1=frame(1.5,.012,.4);mid2=frame(1.5,.012,.4);mid3=frame(1.2,.012,.4);mid4=frame(1.2,.012,.4);scene.add(mid1,mid2,mid3,mid4);
+  buildRings();
   pm=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),new THREE.MeshBasicMaterial({color:0xe8a100}));scene.add(pm);
   lnA=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7d8896}));
   lnB=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xe8a100}));
@@ -240,24 +380,41 @@ function initScene(){
   (function loop(){cam.position.set(dist*Math.cos(el)*Math.cos(az),dist*Math.cos(el)*Math.sin(az),dist*Math.sin(el));cam.lookAt(0,0,0);renderer.render(scene,cam);requestAnimationFrame(loop);})();
 }
 const V=a=>new THREE.Vector3(a[0],a[1],a[2]);
-function drawScene(c,pA,pB){
-  setM(objG,state.active?c.R:I3());
+/* c: Teilmatrizen A->B, c2: B->C (oder null), Rt: Gesamtdrehung, pA: Punkt in A, pL: Punkt im letzten System */
+function drawScene(c,c2,Rt,pA,pL){
+  const chain=!!c2;
+  setM(objG,state.active?Rt:I3());
   setM(frameB,c.R);
+  frameC.visible=chain;if(chain)setM(frameC,Rt);
   setM(mid1,c.P[0]);setM(mid2,c.P[1]);mid1.visible=mid2.visible=state.steps;
+  mid3.visible=mid4.visible=state.steps&&chain;
+  if(chain){setM(mid3,mul(c.R,c2.P[0]));setM(mid4,mul(c.R,c2.P[1]));}
   pm.position.copy(V(pA));
-  const col=j=>[0,1,2].map(i=>c.R[i][j]);
-  const bx=col(0),by=col(1),bz=col(2);
+  const col=j=>[0,1,2].map(i=>Rt[i][j]);
+  const bx=col(0),by=col(1);
   const pa=[[0,0,0],[pA[0],0,0],[pA[0],pA[1],0],pA];
-  const s1=bx.map(v=>v*pB[0]),s2=s1.map((v,i)=>v+by[i]*pB[1]);
+  const s1=bx.map(v=>v*pL[0]),s2=s1.map((v,i)=>v+by[i]*pL[1]);
   const pb=[[0,0,0],s1,s2,pA];
   lnA.geometry.setFromPoints(pa.map(V));lnB.geometry.setFromPoints(pb.map(V));
   lnA.visible=lnB.visible=pm.visible=state.proj;
+  // Kardanringe: dieselbe Endlage als intrinsische Folge (extrinsisch -> umgekehrte Folge)
+  const gs=gimbalSeq(state.order,state.ang.map(a=>a*kA),state.extr);
+  let F=I3();
+  rings.forEach((rg,m)=>{
+    rg.g.visible=state.rings;if(!state.rings)return;
+    F=mul(F,Rot(gs.seq[m],gs.u[m]*Math.PI/180));setM(rg.g,F);
+    const pi=AX[gs.seq[m]],ni=m<2?3-pi-AX[gs.seq[m+1]]:AX[gs.seq[1]];
+    rg.torus.rotation.set(ni===1?Math.PI/2:0,ni===0?Math.PI/2:0,0);
+    const ax=[0,0,0];ax[pi]=rg.r;rg.pv[0].position.set(ax[0],ax[1],ax[2]);rg.pv[1].position.set(-ax[0],-ax[1],-ax[2]);
+    rg.mat.color.setHex(COLN[pi]);
+  });
   // Drehachse und Bogen der zuletzt verstellten Drehung
-  const i=state.last,e={X:[1,0,0],Y:[0,1,0],Z:[0,0,1]}[state.order[i]];
-  const ax=state.extr||i===0?e:mv(c.P[i-1],e);
+  const g=state.lastG&&chain?1:0,i=state.last,cc=g?c2:c,angs=g?state.ang2:state.ang;
+  const e=[[1,0,0],[0,1,0],[0,0,1]][AX[state.order[i]]];
+  let ax=(state.extr||i===0)?e:mv(cc.P[i-1],e);
+  if(g)ax=mv(c.R,ax); // Achse aus B-Koordinaten nach A
   const h=Math.abs(ax[2])<.9?[0,0,1]:[1,0,0];
-  const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-  let u=cr(ax,h);const un=Math.hypot(...u);u=u.map(v=>v/un*1.5);const w=cr(ax,u),pts=[],th=state.ang[i]*kA*Math.PI/180;
+  let u=cross(ax,h);const un=Math.hypot(...u);u=u.map(v=>v/un*1.5);const w=cross(ax,u),pts=[],th=angs[i]*kA*Math.PI/180;
   for(let k=0;k<=48;k++){const t=th*k/48;pts.push(V(u.map((v,j)=>v*Math.cos(t)+w[j]*Math.sin(t))));}
   arcL.geometry.setFromPoints(pts);axL.geometry.setFromPoints([V(ax.map(v=>-v*2.6)),V(ax.map(v=>v*2.6))]);
   arcL.visible=axL.visible=state.arc;
@@ -265,92 +422,234 @@ function drawScene(c,pA,pB){
 
 /* ============ 4. MATHE-ANZEIGE ============ */
 const f=x=>(Math.abs(x)<5e-4?0:x).toFixed(3).replace("-","−");
+const f4=x=>(Math.abs(x)<5e-5?0:x).toFixed(4);
 const mat=(M,cols)=>`<span class="mat">${M.map(r=>r.map((v,j)=>`<i${cols?` class="c${j}"`:""}>${f(v)}</i>`).join("")).join("")}</span>`;
 const vec=v=>`<span class="mat v">${v.map(a=>`<i>${f(a)}</i>`).join("")}</span>`;
 const angTxt=a=>state.unit==="deg"?`${Math.round(a*100)/100}°`:`${(a*Math.PI/180).toFixed(3)} rad`;
+const angNum=a=>state.unit==="deg"?`${(Math.abs(a)<5e-3?0:a).toFixed(2)}°`:`${(Math.abs(a)<5e-5?0:a*Math.PI/180).toFixed(3)} rad`;
 const sci=x=>x<1e-15?"0":x.toExponential(1);
-function drawMath(c,pA,pB){
-  const o=state.order.split(""),ang=state.ang.map(a=>a*kA);
-  const Rn=i=>`R<sub>${o[i].toLowerCase()}</sub>(θ<sub>${i+1}</sub>)`;
-  const prod=state.extr?`${Rn(2)} · ${Rn(1)} · ${Rn(0)}`:`${Rn(0)} · ${Rn(1)} · ${Rn(2)}`;
+const isLock=(order,angs)=>{const proper=order[0]===order[2],m=angs[1];return proper?(Math.abs(m)<2||Math.abs(m)>178):Math.abs(Math.abs(m)-90)<2;};
+function angleBlock(c,angs,sym,prefix,order){
+  const o=order.split("");let h="";
+  o.forEach((a,i)=>{h+=`<div class="eq"><span>R<sub>${a.toLowerCase()}</sub>(${sym}<sub>${i+1}</sub>) mit ${sym}<sub>${i+1}</sub> = ${angTxt(angs[i])}</span>${mat(c.Rs[i])}</div>`;});
+  return h;
+}
+function productText(order,sym){
+  const o=order.split(""),Rn=i=>`R<sub>${o[i].toLowerCase()}</sub>(${sym}<sub>${i+1}</sub>)`;
+  return state.extr?`${Rn(2)} · ${Rn(1)} · ${Rn(0)}`:`${Rn(0)} · ${Rn(1)} · ${Rn(2)}`;
+}
+function drawMath(c,c2,Rt,pA,pB,pC){
+  const chain=!!c2,active=state.active,ang=state.ang.map(a=>a*kA),ang2=state.ang2.map(a=>a*kA);
   const how=state.extr?"Extrinsisch: Die Drehung um θ₁ steht ganz rechts und wirkt zuerst, jeder weitere Faktor kommt links dazu und dreht um die festen Achsen von A."
                       :"Intrinsisch: Die Faktoren stehen in Drehreihenfolge von links nach rechts, jede Drehung erfolgt um die bereits mitgedrehte Achse.";
-  const R=c.R,Rt=tr(R),d=det(R),e1=maxAbs(sub(mul(Rt,R),I3())),e2=maxAbs(sub(inv(R),Rt));
-  const mid=o[1],m=state.ang[1],proper=o[0]===o[2];
-  const lock=proper?(Math.abs(m)<2||Math.abs(m)>178):Math.abs(Math.abs(m)-90)<2;
-  const q=quat(R),sn=Math.sqrt(Math.max(0,1-q[0]*q[0])),ang2=2*Math.acos(Math.min(1,q[0])),axv=sn<1e-6?[0,0,1]:[q[1]/sn,q[2]/sn,q[3]/sn];
-  const t=selfTest(),tOk=t.every(Boolean);
-  let h=`<h2>Einzelmatrizen</h2>`;
-  o.forEach((a,i)=>{h+=`<div class="eq"><span>${Rn(i)} mit θ<sub>${i+1}</sub> = ${angTxt(ang[i])}</span>${mat(c.Rs[i])}</div>`;});
-  h+=`<h2 style="margin-top:16px">Gesamtmatrix</h2><div class="eq"><span>R = ${prod}</span></div><div class="eq">${mat(R,true)}</div>
+  const R=c.R,RT=tr(R),mid=state.order[1],proper=state.order[0]===state.order[2];
+  const Rk=Rt,d=det(Rk),e1=maxAbs(sub(mul(tr(Rk),Rk),I3())),e2=maxAbs(sub(inv(Rk),tr(Rk)));
+  const q=quat(Rk),sn=Math.sqrt(Math.max(0,1-q[0]*q[0])),ang3=2*Math.acos(Math.min(1,q[0])),axv=sn<1e-6?[0,0,1]:[q[1]/sn,q[2]/sn,q[3]/sn];
+  const T=tests(),tOk=T.every(Boolean);
+  const nm=chain?"R<sub>AB</sub>":"R";
+  let h=`<h2>Einzelmatrizen${chain?" von R<sub>AB</sub>":""}</h2>`;
+  h+=angleBlock(c,ang,"θ","",state.order);
+  h+=`<h2 style="margin-top:16px">Gesamtmatrix ${nm}</h2><div class="eq"><span>${nm} = ${productText(state.order,"θ")}</span></div><div class="eq">${mat(R,true)}</div>
     <p class="note">${how}<br>Die Spalten sind die Achsen <b class="axx">x′</b>, <b class="axy">y′</b>, <b class="axz">z′</b> von B in Koordinaten von A, im 3D-Bild als kräftige Pfeile zu sehen.</p>`;
-  if(state.prev)h+=`<div class="eq"><span>Vorherige Matrix</span>${mat(state.prev)}<span class="chk">größte Abweichung: ${f(maxAbs(sub(R,state.prev)))}</span></div>`;
-  if(lock)h+=`<div class="warn"><b>Gimbal Lock:</b> Der mittlere Winkel (${mid.toLowerCase()}) steht bei ${proper?"0° bzw. 180°":"±90°"}. Die erste und dritte Drehachse fallen zusammen, θ<sub>1</sub> und θ<sub>3</sub> bewirken dann (fast) dieselbe Drehung und ein Freiheitsgrad geht verloren.</div>`;
-  h+=`<h2 style="margin-top:16px">Koordinatentransformation von p</h2>
-    <p class="note">${state.active?"Aktiv: p ist der Punkt am Körper (Koordinaten in B). Seine Lage in A ergibt sich mit R.":"Passiv: p ist ein fester Punkt im Raum (Koordinaten in A). Das System B dreht sich, die Koordinaten in B ergeben sich mit Rᵀ."}</p>
-    <div class="eq"><span>p<sub>A</sub> = R · p<sub>B</sub></span>${mat(R)}·${vec(pB)}=${vec(pA)}</div>
-    <div class="eq"><span>p<sub>B</sub> = Rᵀ · p<sub>A</sub></span>${mat(Rt)}·${vec(pA)}=${vec(pB)}</div>
-    <h2 style="margin-top:16px">Eigenschaften</h2>
-    <div class="checks"><span class="chk ${e1<1e-9?"ok":""}">max |RᵀR − I| = ${sci(e1)}</span><span class="chk ${Math.abs(d-1)<1e-9?"ok":""}">det R = ${d.toFixed(6)}</span><span class="chk ${e2<1e-9?"ok":""}">max |R⁻¹ − Rᵀ| = ${sci(e2)}</span><span class="chk ${tOk?"ok":""}">Selbsttest: ${t.filter(Boolean).length}/${t.length} bestanden</span></div>
-    <details><summary>Quaternion und Achse-Winkel</summary>
-      <p class="mono">q = (w, x, y, z) = (${q.map(f).join(", ")})<br>Achse n = (${axv.map(f).join(", ")})<br>Winkel = ${(ang2*180/Math.PI).toFixed(2)}° (${ang2.toFixed(3)} rad)</p></details>`;
+  if(state.prev&&!chain)h+=`<div class="eq"><span>Vorherige Matrix</span>${mat(state.prev)}<span class="chk">größte Abweichung: ${f(maxAbs(sub(R,state.prev)))}</span></div>`;
+  if(isLock(state.order,state.ang))h+=`<div class="warn"><b>Gimbal Lock${chain?" (A→B)":""}:</b> Der mittlere Winkel (${mid.toLowerCase()}) steht bei ${proper?"0° bzw. 180°":"±90°"}. Die erste und dritte Drehachse fallen zusammen, θ<sub>1</sub> und θ<sub>3</sub> bewirken dann (fast) dieselbe Drehung und ein Freiheitsgrad geht verloren.</div>`;
+  if(chain){
+    h+=`<h2 style="margin-top:16px">System C relativ zu B: R<sub>BC</sub></h2>`;
+    h+=angleBlock(c2,ang2,"φ","",state.order);
+    h+=`<div class="eq"><span>R<sub>BC</sub> = ${productText(state.order,"φ")}</span></div><div class="eq">${mat(c2.R,true)}</div>
+      <p class="note">Die Spalten von R<sub>BC</sub> sind die Achsen von C in Koordinaten von B.</p>`;
+    h+=`<h2 style="margin-top:16px">Kette: R<sub>AC</sub> = R<sub>AB</sub> · R<sub>BC</sub></h2>
+      <div class="eq">${mat(R)}·${mat(c2.R)}=${mat(Rt,true)}</div>
+      <p class="note">Die Spalten von R<sub>AC</sub> sind die Achsen <b class="axx">x″</b>, <b class="axy">y″</b>, <b class="axz">z″</b> von C in Koordinaten von A. Die Reihenfolge ist wichtig: R<sub>BC</sub> · R<sub>AB</sub> würde etwas anderes ergeben.</p>`;
+    if(isLock(state.order,state.ang2))h+=`<div class="warn"><b>Gimbal Lock (B→C):</b> Der mittlere Winkel φ<sub>2</sub> steht bei ${proper?"0° bzw. 180°":"±90°"}.</div>`;
+  }
+  const row=(lab,M,vin,vout)=>`<div class="eq"><span>${lab}</span>${mat(M)}·${vec(vin)}=${vec(vout)}</div>`;
+  h+=`<h2 style="margin-top:16px">Koordinatentransformation von p</h2>`;
+  if(!chain){
+    h+=`<p class="note">${active?"Aktiv: p ist der Punkt am Körper (Koordinaten in B). Seine Lage in A ergibt sich mit R.":"Passiv: p ist ein fester Punkt im Raum (Koordinaten in A). Das System B dreht sich, die Koordinaten in B ergeben sich mit Rᵀ."}</p>`;
+    h+=row("p<sub>A</sub> = R · p<sub>B</sub>",R,pB,pA)+row("p<sub>B</sub> = Rᵀ · p<sub>A</sub>",RT,pA,pB);
+  }else if(active){
+    h+=`<p class="note">Aktiv: p ist der Punkt am Körper (Koordinaten in C). Er wird Schritt für Schritt nach B und nach A umgerechnet.</p>`;
+    h+=row("p<sub>B</sub> = R<sub>BC</sub> · p<sub>C</sub>",c2.R,pC,pB)+row("p<sub>A</sub> = R<sub>AB</sub> · p<sub>B</sub>",R,pB,pA)+row("p<sub>C</sub> = R<sub>AC</sub>ᵀ · p<sub>A</sub>",tr(Rt),pA,pC);
+  }else{
+    h+=`<p class="note">Passiv: p ist ein fester Punkt im Raum (Koordinaten in A). Die Koordinaten in B und C ergeben sich mit den transponierten Matrizen.</p>`;
+    h+=row("p<sub>B</sub> = R<sub>AB</sub>ᵀ · p<sub>A</sub>",RT,pA,pB)+row("p<sub>C</sub> = R<sub>BC</sub>ᵀ · p<sub>B</sub>",tr(c2.R),pB,pC)+row("p<sub>A</sub> = R<sub>AC</sub> · p<sub>C</sub>",Rt,pC,pA);
+  }
+  h+=`<h2 style="margin-top:16px">Eigenschaften${chain?" von R<sub>AC</sub>":""}</h2>
+    <div class="checks"><span class="chk ${e1<1e-9?"ok":""}">max |RᵀR − I| = ${sci(e1)}</span><span class="chk ${Math.abs(d-1)<1e-9?"ok":""}">det R = ${d.toFixed(6)}</span><span class="chk ${e2<1e-9?"ok":""}">max |R⁻¹ − Rᵀ| = ${sci(e2)}</span><span class="chk ${tOk?"ok":""}">Selbsttest: ${T.filter(Boolean).length}/${T.length} bestanden</span></div>
+    <details data-key="quat"><summary>Quaternion und Achse-Winkel${chain?" (R<sub>AC</sub>)":""}</summary>
+      <p class="mono">q = (w, x, y, z) = (${q.map(f).join(", ")})<br>Achse n = (${axv.map(f).join(", ")})<br>Winkel = ${(ang3*180/Math.PI).toFixed(2)}° (${ang3.toFixed(3)} rad)</p></details>`;
   $("#math").innerHTML=h;
-  $("#plabel").innerHTML=state.active?"Punkt p<sub>B</sub>":"Punkt p<sub>A</sub>";
+  $("#math").querySelectorAll("details[data-key]").forEach(el=>{el.open=!!OPEN[el.dataset.key];el.addEventListener("toggle",()=>{OPEN[el.dataset.key]=el.open;});});
+  $("#plabel").innerHTML=chain?(active?"Punkt p<sub>C</sub>":"Punkt p<sub>A</sub>"):(active?"Punkt p<sub>B</sub>":"Punkt p<sub>A</sub>");
+}
+
+/* --- Rückrechnung Matrix -> Winkel --- */
+let lastSols=[];
+function drawEuler(Rt){
+  const sols=eulerSolutions(Rt,state.order,state.extr);lastSols=sols;
+  const can=!state.chain,ex=state.extr?"extrinsisch":"intrinsisch";
+  let h=`<p class="note" style="margin-top:0">${state.chain?"Die Gesamtdrehung R<sub>AC</sub> als einzelne Winkelfolge":"Winkel, die zur aktuellen Matrix R passen,"} in der Reihenfolge ${state.order.toLowerCase().split("").join("-")} (${ex}).</p>`;
+  sols.forEach((s,n)=>{h+=`<div class="sol"><span class="mono">${sols.length>1?`Lösung ${n+1}: `:""}θ = (${s.ang.map(angNum).join(", ")})</span>${can?`<button class="btn" data-sol="${n}">übernehmen</button>`:""}</div>`;});
+  if(sols[0].gimbal)h+=`<div class="warn"><b>Gimbal Lock:</b> θ<sub>1</sub> und θ<sub>3</sub> sind nicht eindeutig, nur ihre Summe bzw. Differenz steht fest. Es wurde θ<sub>3</sub> = 0 gesetzt.</div>`;
+  else h+=`<p class="note">Beide Winkelfolgen erzeugen exakt dieselbe Matrix. Die zweite Lösung entsteht, indem θ<sub>1</sub> und θ<sub>3</sub> um 180° verschoben werden und θ<sub>2</sub> durch 180° − θ<sub>2</sub> ersetzt wird (bei Folgen mit gleicher erster und letzter Achse, etwa z-y-z, durch −θ<sub>2</sub>).</p>`;
+  if(!can)h+=`<p class="note">In der Kette lässt sich die Gesamtdrehung nicht in die Regler von A→B übernehmen. Schalte die Kette aus, um Winkel zu übernehmen.</p>`;
+  $("#eulerOut").innerHTML=h;
+}
+
+/* --- Matrix-Editor --- */
+const editIn=[];
+function buildEditor(){
+  const g=$("#mgrid");
+  for(let r=0;r<3;r++){editIn.push([]);for(let c=0;c<3;c++){
+    const el=document.createElement("input");el.type="number";el.step="0.001";el.setAttribute("aria-label",`Matrixelement Zeile ${r+1}, Spalte ${c+1}`);
+    el.className="c"+c;el.addEventListener("input",()=>{md.dirty=true;validateDraft();});
+    g.appendChild(el);editIn[r].push(el);}}
+}
+const readDraft=()=>editIn.map(row=>row.map(el=>el.value===""?NaN:parseFloat(el.value)));
+function setStat(msg,cls){const s=$("#mstat");s.textContent=msg;s.className="note "+cls;}
+function validateDraft(){
+  const D=readDraft();
+  if(D.flat().some(x=>!Number.isFinite(x))){setStat("Bitte alle neun Werte eingeben.","");$("#mproj").disabled=$("#mapply").disabled=true;$("#mreset").disabled=!md.dirty;return;}
+  const e=maxAbs(sub(mul(tr(D),D),I3())),d=det(D),ok=e<2e-3&&Math.abs(d-1)<2e-3;
+  if(ok)setStat(`Gültige Rotationsmatrix: max |DᵀD − I| = ${sci(e)}, det = ${d.toFixed(4)}. Beim Übernehmen wird sie exakt orthonormalisiert.`,"good");
+  else if(e<2e-3&&d<0)setStat(`Die Spalten sind orthonormal, aber det = ${d.toFixed(3)}: Das ist eine Spiegelung, keine Drehung. „Orthonormalisieren“ erzeugt ein rechtshändiges System.`,"bad");
+  else setStat(`Keine Rotationsmatrix: max |DᵀD − I| = ${e.toFixed(3)}, det = ${d.toFixed(3)}. „Orthonormalisieren“ macht daraus eine gültige Rotation (Gram-Schmidt auf den ersten beiden Spalten, dritte Spalte als Kreuzprodukt).`,"bad");
+  $("#mapply").disabled=!ok;$("#mproj").disabled=ok||!orthonormalize(D);$("#mreset").disabled=!md.dirty;
+}
+function syncEditor(R){
+  if(!md.dirty)editIn.forEach((row,r)=>row.forEach((el,c)=>{if(document.activeElement!==el)el.value=f4(R[r][c]);}));
+  validateDraft();
+}
+
+/* --- Export und Link --- */
+function encodeState(){
+  const r3=a=>a.map(x=>Math.round(x*1000)/1000).join(",");
+  return new URLSearchParams({o:state.order,a:r3(state.ang),e:+state.extr,m:+state.active,u:state.unit,p:r3(state.p),
+    c:+state.chain,b:r3(state.ang2),s:+state.steps,w:+state.arc,j:+state.proj,g:+state.rings}).toString().replace(/%2C/g,",");
+}
+function loadHash(){
+  try{
+    const q=new URLSearchParams(location.hash.replace(/^#/,""));if(![...q.keys()].length)return;
+    const n3=s=>{const a=(s||"").split(",").map(parseFloat);return a.length===3&&a.every(Number.isFinite)?a:null;};
+    const o=q.get("o");if(validOrder(o)){state.order=o;ensureOrder(o);}
+    const a=n3(q.get("a"));if(a)state.ang=a.map(x=>Math.max(-180,Math.min(180,x)));
+    const b=n3(q.get("b"));if(b)state.ang2=b.map(x=>Math.max(-180,Math.min(180,x)));
+    const p=n3(q.get("p"));if(p)state.p=p;
+    const bool=(k,key)=>{if(q.has(k))state[key]=q.get(k)==="1";};
+    bool("e","extr");bool("m","active");bool("c","chain");bool("s","steps");bool("w","arc");bool("j","proj");bool("g","rings");
+    if(q.get("u")==="rad"||q.get("u")==="deg")state.unit=q.get("u");
+  }catch(e){}
+}
+let hashTimer=0;
+function scheduleHash(){clearTimeout(hashTimer);hashTimer=setTimeout(()=>{try{history.replaceState(null,"","#"+encodeState());}catch(e){}},250);}
+function exportText(Rt){
+  const fmt=$("#expfmt").value,v=x=>(Math.abs(x)<5e-7?0:x).toFixed(6),rows=Rt.map(r=>r.map(v));
+  const nm=state.chain?"R_AC":"R",rel=state.chain?"p_A = R_AC @ p_C":"p_A = R @ p_B";
+  const r2=a=>a.map(x=>Math.round(x*100)/100).join(", ");
+  const info=`Euler ${state.order.toLowerCase().split("").join("-")}, ${state.extr?"extrinsisch":"intrinsisch"}, θ = (${r2(state.ang)})°${state.chain?`, φ = (${r2(state.ang2)})°`:""}`;
+  if(fmt==="numpy")return `import numpy as np\n\n# Rechtssystem, z oben, Spaltenvektoren: ${rel}\n# ${info}\n${nm} = np.array([\n${rows.map(r=>"    ["+r.join(", ")+"],").join("\n")}\n])`;
+  if(fmt==="matlab")return `% Rechtssystem, z oben, Spaltenvektoren: ${rel.replace("@","*")}\n% ${info}\n${nm} = [${rows.map(r=>r.join(" ")).join(";\n     ")}];`;
+  if(fmt==="latex")return `${state.chain?"R_{AC}":"R"} = \\begin{pmatrix}\n${rows.map(r=>"  "+r.join(" & ")).join(" \\\\\n")}\n\\end{pmatrix}`;
+  const w=Math.max(...rows.flat().map(s=>s.length));
+  return `${nm} (${info})\n`+rows.map(r=>"[ "+r.map(s=>s.padStart(w)).join("  ")+" ]").join("\n");
+}
+function drawExport(Rt){
+  $("#exptxt").value=exportText(Rt);
+  $("#linkbox").value=location.href.split("#")[0]+"#"+encodeState();
+}
+function copyText(text,btn,fallbackEl){
+  const done=()=>{const t=btn.textContent;btn.textContent="Kopiert";setTimeout(()=>btn.textContent=t,1500);};
+  const fb=()=>{fallbackEl.focus();fallbackEl.select();try{if(document.execCommand("copy"))done();}catch(e){}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb();
 }
 
 /* ============ 5. UI ============ */
 function update(){
-  const c=compose(state.order,state.ang.map(a=>a*kA),state.extr);
-  const p=state.p,pA=state.active?mv(c.R,p):p.slice(),pB=state.active?p.slice():mv(tr(c.R),p);
-  drawMath(c,pA,pB);if(renderer)drawScene(c,pA,pB);
+  const k=kA,chain=state.chain;
+  const c=compose(state.order,state.ang.map(a=>a*k),state.extr);
+  const c2=chain?compose(state.order,state.ang2.map(a=>a*k),state.extr):null;
+  const Rt=chain?mul(c.R,c2.R):c.R,p=state.p;
+  let pA,pB,pC=null,pL;
+  if(state.active){
+    if(chain){pC=p.slice();pB=mv(c2.R,pC);pA=mv(c.R,pB);}else{pB=p.slice();pA=mv(c.R,pB);}
+  }else{
+    pA=p.slice();pB=mv(tr(c.R),pA);if(chain)pC=mv(tr(c2.R),pB);
+  }
+  pL=chain?pC:pB;
+  drawMath(c,c2,Rt,pA,pB,pC);drawEuler(Rt);syncEditor(c.R);drawExport(Rt);
+  if(renderer)drawScene(c,c2,Rt,pA,pL);
+  $("#chainBox").hidden=!chain;
+  document.querySelectorAll("[data-chk]").forEach(el=>{el.checked=!!state[el.dataset.chk];});
+  const gs=gimbalSeq(state.order,state.ang,state.extr),rn=$("#ringNote");
+  rn.hidden=!state.rings;
+  if(state.rings)rn.innerHTML="Von außen nach innen: "+[0,1,2].map(m=>`Ring ${m+1} um <b class="ax${gs.seq[m].toLowerCase()}">${gs.seq[m].toLowerCase()}</b> (${angTxt(gs.u[m])})`).join(", ")+"."+(state.extr?" Bei „extrinsisch“ zeigen die Ringe die gleichwertige intrinsische Folge in umgekehrter Reihenfolge.":"")+" Der Körper hängt im innersten Ring.";
   $("#modeNote").textContent=state.active?"Aktiv: Der Körper wird gedreht, das System B ist am Körper befestigt.":"Passiv: Der Körper bleibt stehen, nur das Koordinatensystem B wird gedreht.";
   document.querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(String(state[s.dataset.key])===b.dataset.v))));
+  scheduleHash();
 }
 function syncRows(skip){
-  document.querySelectorAll("#angles input").forEach(el=>{
-    if(el===skip)return;const i=+el.dataset.i,rad=state.unit==="rad";
+  document.querySelectorAll("#angles input,#angles2 input").forEach(el=>{
+    if(el===skip)return;const i=+el.dataset.i,rad=state.unit==="rad",val=(el.dataset.g==="1"?state.ang2:state.ang)[i];
     if(el.type==="range"){el.min=rad?-Math.PI:-180;el.max=rad?Math.PI:180;el.step=rad?.001:1;}else el.step=rad?.01:1;
-    el.value=rad?(state.ang[i]*Math.PI/180).toFixed(3):Math.round(state.ang[i]*1000)/1000;});
+    el.value=rad?(val*Math.PI/180).toFixed(3):Math.round(val*1000)/1000;});
 }
-function buildRows(){
-  const box=$("#angles");box.innerHTML="";
+function buildGroup(box,key,g,sym){
+  box.innerHTML="";
   state.order.split("").forEach((a,i)=>{
     const d=document.createElement("div");d.className="arow";
-    d.innerHTML=`<label>θ<sub>${i+1}</sub> um <b class="ax${a.toLowerCase()}">${a.toLowerCase()}</b></label><input type="range" data-i="${i}" aria-label="Winkel ${i+1}"><input type="number" data-i="${i}" aria-label="Winkel ${i+1} Zahl">`;
+    d.innerHTML=`<label>${sym}<sub>${i+1}</sub> um <b class="ax${a.toLowerCase()}">${a.toLowerCase()}</b></label><input type="range" data-i="${i}" data-g="${g}" aria-label="Winkel ${sym}${i+1}"><input type="number" data-i="${i}" data-g="${g}" aria-label="Winkel ${sym}${i+1} Zahl">`;
     box.appendChild(d);});
   box.querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{
     let v=parseFloat(el.value);if(isNaN(v))return;if(state.unit==="rad")v=v*180/Math.PI;
-    const i=+el.dataset.i;state.ang[i]=Math.max(-180,Math.min(180,v));state.last=i;state.prev=null;stopAnim();syncRows(el);update();}));
-  syncRows();
+    const i=+el.dataset.i;state[key][i]=Math.max(-180,Math.min(180,v));state.last=i;state.lastG=g;state.prev=null;md.dirty=false;stopAnim();syncRows(el);update();}));
 }
+function buildRows(){buildGroup($("#angles"),"ang",0,"θ");buildGroup($("#angles2"),"ang2",1,"φ");syncRows();}
 function stopAnim(){anim=null;kA=1;}
 function play(){const t0=performance.now();anim=true;
   (function step(t){if(!anim)return;const k=Math.min(1,(t-t0)/2500);kA=k<1?k*k*(3-2*k):1;update();if(k<1)requestAnimationFrame(step);else anim=null;})(t0);}
-function setAll(o){Object.assign(state,o);state.prev=null;stopAnim();$("#order").value=state.order;buildRows();syncPoint();update();}
+function setAll(o){Object.assign(state,o);state.prev=null;md.dirty=false;stopAnim();ensureOrder(state.order);$("#order").value=state.order;buildRows();syncPoint();update();}
 function syncPoint(){document.querySelectorAll("[data-p]").forEach(el=>el.value=state.p[+el.dataset.p]);}
 const PRE={
-  z90:{order:"XYZ",ang:[0,0,90],p:[1,0,0],last:2},
-  x90:{order:"XYZ",ang:[90,0,0],p:[0,1,0],last:0},
-  gimbal:{order:"XYZ",ang:[30,90,40],p:[1,.5,.8],last:1,extr:true},
-  nc:{order:"XYZ",ang:[90,0,90],p:[1,.5,.8],last:2,extr:true}
+  z90:{order:"XYZ",ang:[0,0,90],p:[1,0,0],last:2,lastG:0,chain:false,extr:true},
+  x90:{order:"XYZ",ang:[90,0,0],p:[0,1,0],last:0,lastG:0,chain:false,extr:true},
+  gimbal:{order:"XYZ",ang:[30,90,40],p:[1,.5,.8],last:1,lastG:0,extr:false,chain:false,rings:true},
+  nc:{order:"XYZ",ang:[90,0,90],p:[1,.5,.8],last:2,lastG:0,extr:true,chain:false},
+  chain:{order:"ZYX",ang:[60,0,0],ang2:[0,45,0],p:[1,0,0],last:1,lastG:1,extr:true,chain:true,active:true}
 };
 function init(){
-  ORDERS.forEach(o=>$("#order").add(new Option(o.toLowerCase().split("").join("-"),o)));
+  ORDERS.forEach(o=>$("#order").add(new Option(orderLabel(o),o)));
+  loadHash();
   $("#order").value=state.order;
-  $("#order").addEventListener("change",e=>{state.order=e.target.value;state.prev=null;stopAnim();buildRows();update();});
+  $("#order").addEventListener("change",e=>{state.order=e.target.value;state.prev=null;md.dirty=false;stopAnim();buildRows();update();});
   document.querySelectorAll(".seg").forEach(s=>s.addEventListener("click",e=>{
     const b=e.target.closest("button");if(!b)return;const v=b.dataset.v,k=s.dataset.key;
-    state[k]=v==="true"?true:v==="false"?false:v;state.prev=null;if(k==="unit")syncRows();update();}));
-  document.querySelectorAll("[data-chk]").forEach(el=>{el.checked=state[el.dataset.chk];el.addEventListener("change",()=>{state[el.dataset.chk]=el.checked;update();});});
+    state[k]=v==="true"?true:v==="false"?false:v;state.prev=null;md.dirty=false;if(k==="unit")syncRows();update();}));
+  document.querySelectorAll("[data-chk]").forEach(el=>{el.addEventListener("change",()=>{state[el.dataset.chk]=el.checked;update();});});
   document.querySelectorAll("[data-p]").forEach(el=>el.addEventListener("input",()=>{const v=parseFloat(el.value);if(!isNaN(v)){state.p[+el.dataset.p]=v;update();}}));
   document.querySelectorAll("[data-pre]").forEach(b=>b.addEventListener("click",()=>setAll(JSON.parse(JSON.stringify(PRE[b.dataset.pre])))));
-  $("#reset").addEventListener("click",()=>setAll({order:"XYZ",ang:[0,0,0],p:[1,.5,.8],last:0,extr:true,active:true}));
+  $("#reset").addEventListener("click",()=>setAll({order:"XYZ",ang:[0,0,0],ang2:[25,35,0],p:[1,.5,.8],last:0,lastG:0,extr:true,active:true,chain:false,rings:false}));
   $("#play").addEventListener("click",()=>{stopAnim();play();});
   $("#swap").addEventListener("click",()=>{
-    state.prev=compose(state.order,state.ang,state.extr).R;stopAnim();
-    state.order=state.order.split("").reverse().join("");state.ang.reverse();
-    if(!ORDERS.includes(state.order))$("#order").add(new Option(state.order.toLowerCase().split("").join("-"),state.order));
-    $("#order").value=state.order;buildRows();update();});
+    state.prev=compose(state.order,state.ang,state.extr).R;stopAnim();md.dirty=false;
+    state.order=state.order.split("").reverse().join("");state.ang.reverse();state.ang2.reverse();
+    ensureOrder(state.order);$("#order").value=state.order;buildRows();update();});
+  // Rückrechnung: Lösung übernehmen (Event-Delegation, da der Bereich neu gezeichnet wird)
+  $("#eulerOut").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-sol]");if(!b||!lastSols[+b.dataset.sol])return;
+    state.ang=lastSols[+b.dataset.sol].ang.map(a=>Math.round(a*1e6)/1e6);state.prev=null;md.dirty=false;stopAnim();syncRows();update();});
+  // Matrix-Editor
+  buildEditor();
+  $("#mproj").addEventListener("click",()=>{const Q=orthonormalize(readDraft());if(!Q)return;
+    editIn.forEach((row,r)=>row.forEach((el,c)=>{el.value=f4(Q[r][c]);}));md.dirty=true;validateDraft();});
+  $("#mapply").addEventListener("click",()=>{const Q=orthonormalize(readDraft());if(!Q)return;
+    const best=pickNearest(eulerSolutions(Q,state.order,state.extr),state.ang);
+    state.ang=best.ang.map(a=>Math.round(a*1e6)/1e6);state.prev=null;md.dirty=false;stopAnim();syncRows();update();});
+  $("#mreset").addEventListener("click",()=>{md.dirty=false;update();});
+  // Export und Link
+  $("#expfmt").addEventListener("change",update);
+  $("#expcopy").addEventListener("click",()=>copyText($("#exptxt").value,$("#expcopy"),$("#exptxt")));
+  $("#linkcopy").addEventListener("click",()=>copyText($("#linkbox").value,$("#linkcopy"),$("#linkbox")));
   buildRows();syncPoint();
   if(typeof THREE!=="undefined")initScene();
   update();
