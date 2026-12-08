@@ -61,6 +61,13 @@ details p,details li{color:var(--mute);margin:6px 0}
 .sol{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0}
 .chainbox{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .chainbox[hidden]{display:none}
+.meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;flex:1;min-width:120px}
+.meter span{display:block;height:100%;background:var(--accent);transition:width .15s}
+.meter.low span{background:var(--warn)}
+.arow.linked{background:var(--warnbg);border-radius:6px;box-shadow:0 0 0 4px var(--warnbg)}
+.lstep{color:var(--mute);font-size:13px;margin:0 0 4px}
+.lnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#lesson p{margin:6px 0}
 @media (max-width:900px){#app{grid-template-columns:1fr}#view{position:relative;height:56vh}#panel{border-left:0}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -123,6 +130,12 @@ details p,details li{color:var(--mute);margin:6px 0}
         <label class="chk"><input type="checkbox" data-chk="proj" checked> Projektionen von p</label>
         <label class="chk"><input type="checkbox" data-chk="rings"> Kardanringe</label></div>
       <div id="ringNote" class="note" hidden></div>
+    </section>
+
+    <section id="lessonSec">
+      <h2>Lektion: Gimbal Lock</h2>
+      <div id="lesson"></div>
+      <div id="lessonLive"></div>
     </section>
 
     <section id="math"></section>
@@ -304,7 +317,7 @@ function ensureOrder(o){if(![...$("#order").options].some(x=>x.value===o))$("#or
 const view=$("#view");
 if(typeof THREE==="undefined"){view.insertAdjacentHTML("afterbegin","<p style='padding:24px'>three.js konnte nicht geladen werden. Bitte Internetverbindung prüfen.</p>");}
 const COL={X:0xd62839,Y:0x14893f,Z:0x1f5eff},COLN=[0xd62839,0x14893f,0x1f5eff];
-let renderer,scene,cam,objG,frameB,frameC,mid1,mid2,mid3,mid4,pm,lnA,lnB,arcL,axL,rings=[];
+let renderer,scene,cam,objG,frameB,frameC,mid1,mid2,mid3,mid4,pm,lnA,lnB,arcL,axL,rings=[],lessonL=[],missL;
 let az=.9,el=.45,dist=9;
 function arrow(ax,len,col,r,op){
   const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:col,transparent:op<1,opacity:op});
@@ -370,6 +383,9 @@ function initScene(){
   arcL=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xe8a100}));
   axL=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xe8a100,transparent:true,opacity:.6}));
   scene.add(lnA,lnB,arcL,axL);
+  // Lektion: aktuelle Drehachsen der drei Regler und die fehlende Achse
+  for(let m=0;m<3;m++){const l=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x888888}));l.visible=false;scene.add(l);lessonL.push(l);}
+  missL=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xa020c8}));missL.visible=false;scene.add(missL);
   // Eigene Orbit-Steuerung
   const cv=renderer.domElement;let drag=null;
   cv.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";});
@@ -408,6 +424,12 @@ function drawScene(c,c2,Rt,pA,pL){
     const ax=[0,0,0];ax[pi]=rg.r;rg.pv[0].position.set(ax[0],ax[1],ax[2]);rg.pv[1].position.set(-ax[0],-ax[1],-ax[2]);
     rg.mat.color.setHex(COLN[pi]);
   });
+  // Lektion: Drehachsen der Regler als Linien durch den Ursprung
+  const la=lesson.step>=0?lessonAxes(state.ang.map(a=>a*kA)):null;
+  lessonL.forEach((l,m)=>{l.visible=!!la;if(!la)return;
+    l.geometry.setFromPoints([V(la.w[m].map(v=>-v*3)),V(la.w[m].map(v=>v*3))]);l.material.color.setHex(COLN[AX[la.seq[m]]]);});
+  missL.visible=!!la&&lesson.step>=3;
+  if(missL.visible){const n=missingAxis(la.w);missL.geometry.setFromPoints([V(n.map(v=>-v*3)),V(n.map(v=>v*3))]);}
   // Drehachse und Bogen der zuletzt verstellten Drehung
   const g=state.lastG&&chain?1:0,i=state.last,cc=g?c2:c,angs=g?state.ang2:state.ang;
   const e=[[1,0,0],[0,1,0],[0,0,1]][AX[state.order[i]]];
@@ -564,6 +586,99 @@ function copyText(text,btn,fallbackEl){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb();
 }
 
+/* ============ 4b. LEKTION GIMBAL LOCK ============
+   Die Drehachse jedes Reglers in Weltkoordinaten: Ring m dreht um F_(m-1)·e, wobei F das Produkt
+   der äußeren Ringe ist (intrinsische Folge; extrinsisch = umgekehrte Folge, Ring m ↔ Regler 2−m).
+   Beweglichkeit = |det(w1, w2, w3)|: 1 bei senkrechten Achsen, 0 wenn sie in einer Ebene liegen. */
+const lesson={step:-1,msg:""};
+let tiltRAF=0;
+const lockVal=()=>state.order[0]===state.order[2]?0:90;
+const ringToSlider=m=>state.extr?2-m:m;
+function lessonAxes(ang){
+  const g=gimbalSeq(state.order,ang,state.extr);let F=I3();const w=[];
+  for(let m=0;m<3;m++){const e=[0,0,0];e[AX[g.seq[m]]]=1;w.push(mv(F,e));F=mul(F,Rot(g.seq[m],g.u[m]*Math.PI/180));}
+  return {w,seq:g.seq};
+}
+const mobility=w=>Math.abs(dot(w[0],cross(w[1],w[2])));
+function missingAxis(w){const n=cross(w[0],w[1]),l=Math.hypot(...n);return n.map(v=>v/l);}
+function rodrigues(n,t){ // Drehung um Einheitsachse n um Winkel t
+  const K=[[0,-n[2],n[1]],[n[2],0,-n[0]],[-n[1],n[0],0]],K2=mul(K,K),s=Math.sin(t),c=1-Math.cos(t);
+  return I3().map((r,i)=>r.map((v,j)=>v+s*K[i][j]+c*K2[i][j]));
+}
+const sliderName=i=>`θ<sub>${i+1}</sub>`;
+const fmtAng=a=>a.map(x=>`${(Math.abs(x)<.005?0:x).toFixed(1)}°`).join(", ");
+const LESSON=[
+  {t:"Drei Ringe, drei Achsen",body:()=>`<p>Ein Kardanrahmen hält den Körper in drei ineinander gelagerten Ringen. Jeder Regler dreht einen Ring: der äußere um eine feste Achse, die inneren um Achsen, die von den äußeren Ringen mitgenommen werden. Das ist genau die intrinsische Drehfolge.</p><p>Verstelle θ<sub>1</sub>, θ<sub>2</sub> und θ<sub>3</sub> nacheinander. Die drei farbigen Linien durch den Ursprung zeigen, um welche Achse der jeweilige Regler gerade dreht.</p>`,acts:[]},
+  {t:"Mittleren Ring kippen",body:()=>`<p>Ziehe θ<sub>2</sub> langsam auf ${lockVal()}° und beobachte die Beweglichkeit unten. Sie misst, wie unabhängig die drei Drehachsen sind: 100 % heißt, sie stehen senkrecht aufeinander, 0 % heißt, sie liegen in einer Ebene.</p>`,acts:[["tilt",()=>`θ₂ auf ${lockVal()}° fahren`]]},
+  {t:"Zwei Regler, eine Achse",body:()=>`<p>θ<sub>2</sub> steht bei ${lockVal()}°. Die Drehachsen von θ<sub>1</sub> und θ<sub>3</sub> liegen jetzt aufeinander, beide Regler sind markiert. Sie drehen den Körper um dieselbe Achse, deshalb zählt nur ihre Summe oder Differenz: Einer der beiden hat keine eigene Wirkung mehr.</p>`,acts:[["trade",()=>"θ₁ um 30° ändern, θ₃ ausgleichen"]]},
+  {t:"Welche Drehung fehlt?",body:()=>`<p>Alle drei Drehachsen liegen jetzt in einer Ebene. Um die Achse senkrecht dazu (violette Linie) kann aus dieser Stellung kein Regler drehen. Die Drehung selbst ist trotzdem möglich, nur müssen die Winkel dafür springen.</p>`,acts:[["nudge",()=>"5° um die fehlende Achse drehen"]]},
+  {t:"Auswege",body:()=>`<p>Gimbal Lock ist eine Eigenschaft der Winkelbeschreibung, nicht der Drehung: Die Matrix bleibt eine ganz normale Rotation mit det = 1. Auswege sind eine andere Drehreihenfolge, deren Lock an anderer Stelle liegt, oder Darstellungen ohne solche Stellen wie Quaternionen und Achse-Winkel. Mechanische Kardanrahmen bekommen dafür manchmal einen vierten Ring.</p>`,acts:[["reorder",()=>"Gleiche Lage in anderer Reihenfolge"]]}
+];
+function renderLesson(){
+  const el=$("#lesson"),s=lesson.step;
+  if(s<0){el.innerHTML=`<p class="note" style="margin-top:0">Fünf kurze Schritte mit Kardanringen: warum bei einer bestimmten Stellung zwei Regler dasselbe tun und eine Drehrichtung verloren geht.</p><div class="lnav"><button class="btn" data-lact="start">Lektion starten</button></div>`;return;}
+  const L=LESSON[s];
+  el.innerHTML=`<p class="lstep">Schritt ${s+1} von ${LESSON.length}</p><h2 style="margin:0 0 4px">${L.t}</h2>${L.body()}
+    <div class="lnav">${L.acts.map(([k,lab])=>`<button class="btn" data-lact="${k}">${lab()}</button>`).join("")}</div>
+    <div class="lnav"><button class="btn" data-lact="prev" ${s===0?"disabled":""}>Zurück</button>${s<LESSON.length-1?`<button class="btn" data-lact="next">Weiter</button>`:""}<button class="btn" data-lact="end">Lektion beenden</button></div>`;
+}
+function drawLessonLive(){
+  const live=$("#lessonLive");
+  if(lesson.step<0){live.innerHTML="";return;}
+  const la=lessonAxes(state.ang.map(a=>a*kA)),mob=mobility(la.w),pct=Math.round(mob*100);
+  const a13=Math.acos(clamp1(dot(la.w[0],la.w[2])))*180/Math.PI,locked=isLock(state.order,state.ang);
+  let h=`<div class="row" style="margin-top:14px"><span class="lbl">Beweglichkeit</span><span class="meter${mob<.15?" low":""}"><span style="width:${pct}%"></span></span><span class="mono">${pct} %</span></div>
+    <p class="note">Die Achsen von θ<sub>1</sub> und θ<sub>3</sub> schließen ${a13.toFixed(1)}° ein.${locked?" Sie liegen auf einer Geraden: Gimbal Lock.":""}</p>`;
+  if(lesson.step===1)h+=`<p class="note ${locked?"good":""}">${locked?"Geschafft: θ₂ steht im Lock. Weiter zum nächsten Schritt.":`Noch ${Math.abs(Math.abs(state.ang[1])-lockVal()).toFixed(0)}° bis zum Lock.`}</p>`;
+  if(lesson.step>=2&&lesson.step<=3&&!locked)h+=`<div class="lnav"><button class="btn" data-lact="relock">θ₂ wieder auf ${lockVal()}° setzen</button></div>`;
+  if(lesson.msg)h+=`<p class="note">${lesson.msg}</p>`;
+  live.innerHTML=h;
+}
+function animateAngle(i,target){
+  stopAnim();const from=state.ang[i],t0=performance.now();
+  (function st(t){const k=Math.min(1,(t-t0)/1800),e=k*k*(3-2*k);
+    state.ang[i]=from+(target-from)*e;state.last=i;state.lastG=0;syncRows();update();
+    if(k<1)tiltRAF=requestAnimationFrame(st);else tiltRAF=0;})(t0);
+}
+function ensureLock(){if(!isLock(state.order,state.ang)){state.ang[1]=lockVal();state.last=1;state.lastG=0;syncRows();}}
+const curR=()=>compose(state.order,state.ang,state.extr).R;
+function lessonAction(k){
+  const s=lesson.step;
+  if(k==="start"){lesson.step=0;lesson.msg="";setAll({order:"XYZ",extr:false,active:true,chain:false,rings:true,arc:true,ang:[0,0,0],last:0,lastG:0});renderLesson();return;}
+  if(k==="end"){lesson.step=-1;lesson.msg="";stopAnim();renderLesson();update();return;}
+  if(k==="next"||k==="prev"){stopAnim();lesson.step=Math.max(0,Math.min(LESSON.length-1,s+(k==="next"?1:-1)));lesson.msg="";
+    if(lesson.step===2||lesson.step===3)ensureLock();renderLesson();update();return;}
+  if(k==="tilt"){lesson.msg="";animateAngle(1,state.ang[1]<0&&lockVal()?-lockVal():lockVal());return;}
+  if(k==="relock"){stopAnim();lesson.msg="";ensureLock();update();return;}
+  if(k==="trade"){
+    stopAnim();ensureLock();
+    const la=lessonAxes(state.ang),par=dot(la.w[0],la.w[2])>0,R0=curR(),d=30;
+    state.ang[0]=wrapDeg(state.ang[0]+d);state.ang[2]=wrapDeg(state.ang[2]+(par?-d:d));state.last=0;state.lastG=0;
+    const dev=maxAbs(sub(curR(),R0));syncRows();
+    lesson.msg=`θ<sub>1</sub> wurde um 30° erhöht, θ<sub>3</sub> um 30° ${par?"verringert":"erhöht"}. Größte Abweichung der Matrix: ${f(dev)}. Die Lage ist identisch, obwohl sich zwei Regler bewegt haben, weil hier ${par?"nur θ₁ + θ₃":"nur θ₁ − θ₃"} zählt.`;
+    update();return;}
+  if(k==="nudge"){
+    stopAnim();
+    const before=state.ang.slice(),la=lessonAxes(before),n=missingAxis(la.w);
+    const Rn=mul(rodrigues(n,5*Math.PI/180),curR());
+    const best=pickNearest(eulerSolutions(Rn,state.order,state.extr),before);
+    const dlt=best.ang.map((a,i)=>Math.abs(wrapDeg(a-before[i])));
+    state.ang=best.ang.map(a=>Math.round(a*1e6)/1e6);state.last=1;state.lastG=0;syncRows();
+    lesson.msg=`Die Lage hat sich nur um 5° gedreht. Die Winkel springen dafür von (${fmtAng(before)}) auf (${fmtAng(state.ang)}): θ<sub>1</sub> um ${dlt[0].toFixed(1)}°, θ<sub>2</sub> um ${dlt[1].toFixed(1)}°, θ<sub>3</sub> um ${dlt[2].toFixed(1)}°. Nahe am Lock werden diese Sprünge beliebig groß, deshalb sind Euler-Winkel dort für Regelungen und Animationen ungeeignet.`;
+    update();return;}
+  if(k==="reorder"){
+    stopAnim();
+    const R=curR(),from=state.order;let best=null;
+    ORDERS.filter(o=>o!==from).forEach(o=>{const sol=pickNearest(eulerSolutions(R,o,state.extr),[0,0,0]);
+      const mid=sol.ang[1]*Math.PI/180,mob=o[0]===o[2]?Math.abs(Math.sin(mid)):Math.abs(Math.cos(mid));
+      if(!best||mob>best.mob)best={o,sol,mob};});
+    state.order=best.o;state.ang=best.sol.ang.map(a=>Math.round(a*1e6)/1e6);state.last=0;state.lastG=0;state.prev=null;
+    ensureOrder(state.order);$("#order").value=state.order;buildRows();
+    const dev=maxAbs(sub(curR(),R));
+    lesson.msg=`Dieselbe Lage in der Reihenfolge ${orderLabel(best.o)}: θ = (${fmtAng(state.ang)}). Die Matrix ist unverändert (Abweichung ${f(dev)}), aber die Beweglichkeit liegt jetzt bei ${Math.round(best.mob*100)} %. Der Lock hängt also an der gewählten Beschreibung, nicht an der Lage.`;
+    update();return;}
+}
+
 /* ============ 5. UI ============ */
 function update(){
   const k=kA,chain=state.chain;
@@ -579,6 +694,10 @@ function update(){
   pL=chain?pC:pB;
   drawMath(c,c2,Rt,pA,pB,pC);drawEuler(Rt);syncEditor(c.R);drawExport(Rt);
   if(renderer)drawScene(c,c2,Rt,pA,pL);
+  drawLessonLive();
+  // Im Gimbal Lock die beiden Regler markieren, die auf dieselbe Achse wirken
+  const lockNow=isLock(state.order,state.ang);
+  document.querySelectorAll("#angles .arow").forEach((r,i)=>{r.classList.toggle("linked",lockNow&&i!==1);r.title=lockNow&&i!==1?"Gimbal Lock: θ₁ und θ₃ drehen um dieselbe Achse":"";});
   $("#chainBox").hidden=!chain;
   document.querySelectorAll("[data-chk]").forEach(el=>{el.checked=!!state[el.dataset.chk];});
   const gs=gimbalSeq(state.order,state.ang,state.extr),rn=$("#ringNote");
@@ -605,7 +724,7 @@ function buildGroup(box,key,g,sym){
     const i=+el.dataset.i;state[key][i]=Math.max(-180,Math.min(180,v));state.last=i;state.lastG=g;state.prev=null;md.dirty=false;stopAnim();syncRows(el);update();}));
 }
 function buildRows(){buildGroup($("#angles"),"ang",0,"θ");buildGroup($("#angles2"),"ang2",1,"φ");syncRows();}
-function stopAnim(){anim=null;kA=1;}
+function stopAnim(){anim=null;kA=1;if(tiltRAF){cancelAnimationFrame(tiltRAF);tiltRAF=0;}}
 function play(){const t0=performance.now();anim=true;
   (function step(t){if(!anim)return;const k=Math.min(1,(t-t0)/2500);kA=k<1?k*k*(3-2*k):1;update();if(k<1)requestAnimationFrame(step);else anim=null;})(t0);}
 function setAll(o){Object.assign(state,o);state.prev=null;md.dirty=false;stopAnim();ensureOrder(state.order);$("#order").value=state.order;buildRows();syncPoint();update();}
@@ -650,6 +769,9 @@ function init(){
   $("#expfmt").addEventListener("change",update);
   $("#expcopy").addEventListener("click",()=>copyText($("#exptxt").value,$("#expcopy"),$("#exptxt")));
   $("#linkcopy").addEventListener("click",()=>copyText($("#linkbox").value,$("#linkcopy"),$("#linkbox")));
+  // Lektion (Event-Delegation, da die Inhalte neu gezeichnet werden)
+  $("#lessonSec").addEventListener("click",e=>{const b=e.target.closest("button[data-lact]");if(b&&!b.disabled)lessonAction(b.dataset.lact);});
+  renderLesson();
   buildRows();syncPoint();
   if(typeof THREE!=="undefined")initScene();
   update();
