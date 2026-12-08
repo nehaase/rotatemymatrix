@@ -29,6 +29,18 @@ describe("Permalink", () => {
     expect(decodeState("#l=de").lang).toBe("de");
     expect(decodeState("#l=fr")).toEqual({});
   });
+  it("Übungsaufgabe: q=Typ,Stufe,Seed wird kodiert und gelesen", () => {
+    const s = { ...DEFAULT_STATE(), quiz: { type: "recog", level: 3, seed: 4294967295 } };
+    const enc = encodeState(s);
+    expect(enc).toContain("q=recog,3,4294967295");
+    expect(decodeState(enc).quiz).toEqual({ type: "recog", level: 3, seed: 4294967295 });
+    expect(encodeState(DEFAULT_STATE())).not.toContain("q=");
+  });
+  it("ungültige Aufgaben im Link werden ignoriert", () => {
+    for (const bad of ["q=pose,4,1", "q=foo,1,1", "q=pose,1,-3", "q=pose,1,1.5", "q=pose,1", "q=pose,1,99999999999", "q=pose,,1"]) {
+      expect(decodeState(bad), bad).not.toHaveProperty("quiz");
+    }
+  });
   it("akzeptiert auch Folgen außerhalb des Menüs (z. B. XYX)", () => {
     expect(decodeState("o=XYX").order).toBe("XYX");
   });
