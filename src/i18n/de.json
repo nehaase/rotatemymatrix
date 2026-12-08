@@ -1,0 +1,201 @@
+{
+  "meta": {
+    "title": "Rotationsmatrizen verstehen"
+  },
+  "lang": {
+    "label": "Sprache",
+    "de": "Deutsch",
+    "en": "Englisch"
+  },
+  "legend": "<b>A</b> fest (dünn) · <b>B</b> gedreht (kräftig) · gelb: aktuelle Drehachse mit Bogen · Maus ziehen: Ansicht drehen, Rad: zoomen",
+  "header": {
+    "title": "Rotationsmatrizen",
+    "sub": "Winkel einstellen, Matrix ablesen, Koordinaten zwischen den Systemen umrechnen."
+  },
+  "conv": {
+    "summary": "Konventionen",
+    "c1": "Rechtssystem, z-Achse zeigt nach oben. Positive Drehung nach der Rechte-Hand-Regel (Daumen entlang der Achse).",
+    "c2": "Spaltenvektoren: p′ = R · p. Die Spalten von R sind die Achsen x′, y′, z′ des gedrehten Systems B in Koordinaten von A.",
+    "c3": "Eulerfolge: θ<sub>1</sub>, θ<sub>2</sub>, θ<sub>3</sub> gehören zur ersten, zweiten, dritten Drehachse der gewählten Reihenfolge.",
+    "c4": "Extrinsisch: R = R<sub>3</sub>·R<sub>2</sub>·R<sub>1</sub>. Intrinsisch: R = R<sub>1</sub>·R<sub>2</sub>·R<sub>3</sub>.",
+    "c5": "Kette A→B→C: R<sub>AC</sub> = R<sub>AB</sub> · R<sub>BC</sub>. Die Winkel φ<sub>1..3</sub> des Systems C sind relativ zu B gemessen."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "kind": "Art",
+    "kindTitle": "Aktiv: der Körper wird im festen System gedreht. Passiv: das Koordinatensystem wird gedreht, der Körper bleibt stehen.",
+    "active": "aktiv",
+    "passive": "passiv",
+    "axes": "Achsen",
+    "axesTitle": "Extrinsisch: Drehungen um die festen Achsen von A. Intrinsisch: Drehungen um die jeweils mitgedrehten Achsen.",
+    "extrinsic": "extrinsisch",
+    "intrinsic": "intrinsisch",
+    "order": "Reihenfolge",
+    "orderAria": "Drehreihenfolge",
+    "swap": "Reihenfolge umkehren",
+    "swapTitle": "Kehrt die Reihenfolge um, jede Achse behält ihren Winkel",
+    "unit": "Einheit",
+    "deg": "Grad",
+    "rad": "Radiant",
+    "modeActive": "Aktiv: Der Körper wird gedreht, das System B ist am Körper befestigt.",
+    "modePassive": "Passiv: Der Körper bleibt stehen, nur das Koordinatensystem B wird gedreht."
+  },
+  "angles": {
+    "title": "Winkel",
+    "chain": "Kette A→B→C: zweites System C relativ zu B",
+    "row": "{sym}<sub>{n}</sub> um <b class=\"ax{a}\">{a}</b>",
+    "rowAria": "Winkel {sym}{n}",
+    "rowAriaNum": "Winkel {sym}{n} Zahl",
+    "linkedTitle": "Gimbal Lock: θ₁ und θ₃ drehen um dieselbe Achse",
+    "point": "Punkt p",
+    "pointA": "Punkt p<sub>A</sub>",
+    "pointB": "Punkt p<sub>B</sub>",
+    "pointC": "Punkt p<sub>C</sub>",
+    "play": "Drehung abspielen",
+    "reset": "Zurücksetzen",
+    "presets": "Presets",
+    "preZ90": "90° um z",
+    "preX90": "90° um x",
+    "preGimbal": "Gimbal Lock",
+    "preNc": "90° um x und z",
+    "preChain": "Kette A→B→C",
+    "steps": "Zwischenstellungen",
+    "arc": "Drehachse und Bogen",
+    "proj": "Projektionen von p",
+    "rings": "Kardanringe"
+  },
+  "rings": {
+    "note": "Von außen nach innen: {list}.",
+    "item": "Ring {n} um <b class=\"ax{a}\">{a}</b> ({ang})",
+    "extr": " Bei „extrinsisch“ zeigen die Ringe die gleichwertige intrinsische Folge in umgekehrter Reihenfolge.",
+    "body": " Der Körper hängt im innersten Ring."
+  },
+  "math": {
+    "single": "Einzelmatrizen",
+    "singleAB": "Einzelmatrizen von R<sub>AB</sub>",
+    "angleLine": "R<sub>{a}</sub>({sym}<sub>{n}</sub>) mit {sym}<sub>{n}</sub> = {val}",
+    "total": "Gesamtmatrix {nm}",
+    "howExtr": "Extrinsisch: Die Drehung um θ₁ steht ganz rechts und wirkt zuerst, jeder weitere Faktor kommt links dazu und dreht um die festen Achsen von A.",
+    "howIntr": "Intrinsisch: Die Faktoren stehen in Drehreihenfolge von links nach rechts, jede Drehung erfolgt um die bereits mitgedrehte Achse.",
+    "columns": "Die Spalten sind die Achsen <b class=\"axx\">x′</b>, <b class=\"axy\">y′</b>, <b class=\"axz\">z′</b> von B in Koordinaten von A, im 3D-Bild als kräftige Pfeile zu sehen.",
+    "prev": "Vorherige Matrix",
+    "prevDev": "größte Abweichung: {v}",
+    "lock": "<b>Gimbal Lock{tag}:</b> Der mittlere Winkel ({mid}) steht bei {where}. Die erste und dritte Drehachse fallen zusammen, θ<sub>1</sub> und θ<sub>3</sub> bewirken dann (fast) dieselbe Drehung und ein Freiheitsgrad geht verloren.",
+    "lockProper": "0° bzw. 180°",
+    "lockTB": "±90°",
+    "chainTitle": "System C relativ zu B: R<sub>BC</sub>",
+    "chainCols": "Die Spalten von R<sub>BC</sub> sind die Achsen von C in Koordinaten von B.",
+    "chainHead": "Kette: R<sub>AC</sub> = R<sub>AB</sub> · R<sub>BC</sub>",
+    "chainNote": "Die Spalten von R<sub>AC</sub> sind die Achsen <b class=\"axx\">x″</b>, <b class=\"axy\">y″</b>, <b class=\"axz\">z″</b> von C in Koordinaten von A. Die Reihenfolge ist wichtig: R<sub>BC</sub> · R<sub>AB</sub> würde etwas anderes ergeben.",
+    "lockBC": "<b>Gimbal Lock (B→C):</b> Der mittlere Winkel φ<sub>2</sub> steht bei {where}.",
+    "pointTitle": "Koordinatentransformation von p",
+    "pActive": "Aktiv: p ist der Punkt am Körper (Koordinaten in B). Seine Lage in A ergibt sich mit R.",
+    "pPassive": "Passiv: p ist ein fester Punkt im Raum (Koordinaten in A). Das System B dreht sich, die Koordinaten in B ergeben sich mit Rᵀ.",
+    "pChainActive": "Aktiv: p ist der Punkt am Körper (Koordinaten in C). Er wird Schritt für Schritt nach B und nach A umgerechnet.",
+    "pChainPassive": "Passiv: p ist ein fester Punkt im Raum (Koordinaten in A). Die Koordinaten in B und C ergeben sich mit den transponierten Matrizen.",
+    "props": "Eigenschaften",
+    "propsAC": "Eigenschaften von R<sub>AC</sub>",
+    "selftest": "Selbsttest: {ok}/{n} bestanden",
+    "quat": "Quaternion und Achse-Winkel",
+    "quatBody": "q = (w, x, y, z) = ({q})<br>Achse n = ({n})<br>Winkel = {deg}° ({rad} rad)"
+  },
+  "euler": {
+    "title": "Rückrechnung: Matrix → Winkel",
+    "introSingle": "Winkel, die zur aktuellen Matrix R passen, in der Reihenfolge {order} ({mode}).",
+    "introChain": "Die Gesamtdrehung R<sub>AC</sub> als einzelne Winkelfolge in der Reihenfolge {order} ({mode}).",
+    "solution": "Lösung {n}: ",
+    "apply": "übernehmen",
+    "gimbal": "<b>Gimbal Lock:</b> θ<sub>1</sub> und θ<sub>3</sub> sind nicht eindeutig, nur ihre Summe bzw. Differenz steht fest. Es wurde θ<sub>3</sub> = 0 gesetzt.",
+    "two": "Beide Winkelfolgen erzeugen exakt dieselbe Matrix. Die zweite Lösung entsteht, indem θ<sub>1</sub> und θ<sub>3</sub> um 180° verschoben werden und θ<sub>2</sub> durch 180° − θ<sub>2</sub> ersetzt wird (bei Folgen mit gleicher erster und letzter Achse, etwa z-y-z, durch −θ<sub>2</sub>).",
+    "chainNote": "In der Kette lässt sich die Gesamtdrehung nicht in die Regler von A→B übernehmen. Schalte die Kette aus, um Winkel zu übernehmen."
+  },
+  "editor": {
+    "title": "Matrix selbst eingeben",
+    "note": "Trage neun Werte ein. Das Tool prüft, ob es eine Drehung ist, und rechnet sie in Winkel der gewählten Reihenfolge um. Zeilenweise: erste Zeile = x-Komponenten der Spalten.",
+    "cellAria": "Matrixelement Zeile {r}, Spalte {c}",
+    "project": "Orthonormalisieren",
+    "apply": "Als Winkel übernehmen",
+    "reset": "Aktuelle Matrix laden",
+    "missing": "Bitte alle neun Werte eingeben.",
+    "valid": "Gültige Rotationsmatrix: max |DᵀD − I| = {e}, det = {d}. Beim Übernehmen wird sie exakt orthonormalisiert.",
+    "reflection": "Die Spalten sind orthonormal, aber det = {d}: Das ist eine Spiegelung, keine Drehung. „Orthonormalisieren“ erzeugt ein rechtshändiges System.",
+    "invalid": "Keine Rotationsmatrix: max |DᵀD − I| = {e}, det = {d}. „Orthonormalisieren“ macht daraus eine gültige Rotation (Gram-Schmidt auf den ersten beiden Spalten, dritte Spalte als Kreuzprodukt)."
+  },
+  "export": {
+    "title": "Export und Teilen",
+    "format": "Format",
+    "formatAria": "Exportformat",
+    "numpy": "NumPy (Python)",
+    "matlab": "MATLAB",
+    "latex": "LaTeX",
+    "text": "Text",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "textAria": "Exportierte Matrix",
+    "linkAria": "Link zu dieser Einstellung",
+    "linkCopy": "Link kopieren",
+    "linkNote": "Der Link speichert Reihenfolge, Winkel, Schalter, Punkt und Sprache. Wer ihn öffnet, sieht genau diese Einstellung.",
+    "conv": "Rechtssystem, z oben, Spaltenvektoren: {rel}",
+    "info": "Euler {order}, {mode}, θ = ({ang})°",
+    "infoChain": ", φ = ({ang})°"
+  },
+  "explain": {
+    "summary": "Erklärungen",
+    "activePassive": "<b>Aktiv und passiv:</b> Aktiv wird der Körper mit R gedreht (p_A = R · p_B). Passiv bleibt der Körper stehen und das Koordinatensystem dreht sich, die Koordinaten des festen Punkts ändern sich mit Rᵀ (p_B = Rᵀ · p_A).",
+    "intrExtr": "<b>Intrinsisch und extrinsisch:</b> Dieselben drei Zahlen ergeben je nach Lesart unterschiedliche Endlagen. Intrinsisch XYZ mit (a, b, c) entspricht extrinsisch ZYX mit (c, b, a).",
+    "noncomm": "<b>Nichtkommutativität:</b> Mit „Reihenfolge umkehren“ ändert sich die Matrix, obwohl jede Achse denselben Winkel behält. Probiere das Preset „90° um x und z“.",
+    "rightHand": "<b>Rechte-Hand-Regel:</b> Zeigt der Daumen der rechten Hand entlang der Achse, geben die gekrümmten Finger den positiven Drehsinn an.",
+    "chain": "<b>Kette A→B→C:</b> Ein zweites System C wird relativ zu B gedreht. Die Matrizen werden von links nach rechts verkettet: R_AC = R_AB · R_BC. Die Kette aus zwei Euler-Folgen ist wieder eine Drehung und lässt sich unter „Rückrechnung“ als einzelne Winkelfolge schreiben.",
+    "gimbal": "<b>Kardanringe und Gimbal Lock:</b> Ein Kardanrahmen dreht den Körper in drei ineinander gelagerten Ringen. Der äußere Ring dreht um die erste Achse, jeder weitere Ring um eine Achse, die vom Ring davor mitgenommen wird. Das entspricht genau der intrinsischen Drehfolge. Steht der mittlere Ring bei 90°, liegen äußerer und innerer Ring in einer Ebene: Beide drehen dann um dieselbe Achse und ein Freiheitsgrad geht verloren.",
+    "inverse": "<b>Rückrechnung:</b> Zu fast jeder Matrix gibt es zwei Winkelfolgen, die sie erzeugen. Beim Gimbal Lock gibt es unendlich viele, weil nur die Summe oder Differenz von θ₁ und θ₃ feststeht. Das Tool setzt dann θ₃ = 0."
+  },
+  "scene": {
+    "noWebgl": "Die 3D-Ansicht konnte nicht gestartet werden (WebGL nicht verfügbar)."
+  },
+  "lesson": {
+    "title": "Lektion: Gimbal Lock",
+    "intro": "Fünf kurze Schritte mit Kardanringen: warum bei einer bestimmten Stellung zwei Regler dasselbe tun und eine Drehrichtung verloren geht.",
+    "start": "Lektion starten",
+    "stepOf": "Schritt {n} von {total}",
+    "prev": "Zurück",
+    "next": "Weiter",
+    "end": "Lektion beenden",
+    "s1": {
+      "title": "Drei Ringe, drei Achsen",
+      "body": "<p>Ein Kardanrahmen hält den Körper in drei ineinander gelagerten Ringen. Jeder Regler dreht einen Ring: der äußere um eine feste Achse, die inneren um Achsen, die von den äußeren Ringen mitgenommen werden. Das ist genau die intrinsische Drehfolge.</p><p>Verstelle θ<sub>1</sub>, θ<sub>2</sub> und θ<sub>3</sub> nacheinander. Die drei farbigen Linien durch den Ursprung zeigen, um welche Achse der jeweilige Regler gerade dreht.</p>"
+    },
+    "s2": {
+      "title": "Mittleren Ring kippen",
+      "body": "<p>Ziehe θ<sub>2</sub> langsam auf {deg}° und beobachte die Beweglichkeit unten. Sie misst, wie unabhängig die drei Drehachsen sind: 100 % heißt, sie stehen senkrecht aufeinander, 0 % heißt, sie liegen in einer Ebene.</p>",
+      "act": "θ₂ auf {deg}° fahren"
+    },
+    "s3": {
+      "title": "Zwei Regler, eine Achse",
+      "body": "<p>θ<sub>2</sub> steht bei {deg}°. Die Drehachsen von θ<sub>1</sub> und θ<sub>3</sub> liegen jetzt aufeinander, beide Regler sind markiert. Sie drehen den Körper um dieselbe Achse, deshalb zählt nur ihre Summe oder Differenz: Einer der beiden hat keine eigene Wirkung mehr.</p>",
+      "act": "θ₁ um 30° ändern, θ₃ ausgleichen"
+    },
+    "s4": {
+      "title": "Welche Drehung fehlt?",
+      "body": "<p>Alle drei Drehachsen liegen jetzt in einer Ebene. Um die Achse senkrecht dazu (violette Linie) kann aus dieser Stellung kein Regler drehen. Die Drehung selbst ist trotzdem möglich, nur müssen die Winkel dafür springen.</p>",
+      "act": "5° um die fehlende Achse drehen"
+    },
+    "s5": {
+      "title": "Auswege",
+      "body": "<p>Gimbal Lock ist eine Eigenschaft der Winkelbeschreibung, nicht der Drehung: Die Matrix bleibt eine ganz normale Rotation mit det = 1. Auswege sind eine andere Drehreihenfolge, deren Lock an anderer Stelle liegt, oder Darstellungen ohne solche Stellen wie Quaternionen und Achse-Winkel. Mechanische Kardanrahmen bekommen dafür manchmal einen vierten Ring.</p>",
+      "act": "Gleiche Lage in anderer Reihenfolge"
+    },
+    "mobility": "Beweglichkeit",
+    "angle13": "Die Achsen von θ<sub>1</sub> und θ<sub>3</sub> schließen {deg}° ein.",
+    "angle13Lock": " Sie liegen auf einer Geraden: Gimbal Lock.",
+    "done": "Geschafft: θ₂ steht im Lock. Weiter zum nächsten Schritt.",
+    "toGo": "Noch {deg}° bis zum Lock.",
+    "relock": "θ₂ wieder auf {deg}° setzen",
+    "msgTrade": "θ<sub>1</sub> wurde um 30° erhöht, θ<sub>3</sub> um 30° {dir}. Größte Abweichung der Matrix: {dev}. Die Lage ist identisch, obwohl sich zwei Regler bewegt haben, weil hier {what} zählt.",
+    "dirDown": "verringert",
+    "dirUp": "erhöht",
+    "whatSum": "nur θ₁ + θ₃",
+    "whatDiff": "nur θ₁ − θ₃",
+    "msgNudge": "Die Lage hat sich nur um 5° gedreht. Die Winkel springen dafür von ({before}) auf ({after}): θ<sub>1</sub> um {d1}°, θ<sub>2</sub> um {d2}°, θ<sub>3</sub> um {d3}°. Nahe am Lock werden diese Sprünge beliebig groß, deshalb sind Euler-Winkel dort für Regelungen und Animationen ungeeignet.",
+    "msgReorder": "Dieselbe Lage in der Reihenfolge {order}: θ = ({ang}). Die Matrix ist unverändert (Abweichung {dev}), aber die Beweglichkeit liegt jetzt bei {mob} %. Der Lock hängt also an der gewählten Beschreibung, nicht an der Lage."
+  }
+}

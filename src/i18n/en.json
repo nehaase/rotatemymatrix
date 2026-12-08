@@ -1,0 +1,201 @@
+{
+  "meta": {
+    "title": "Understanding Rotation Matrices"
+  },
+  "lang": {
+    "label": "Language",
+    "de": "German",
+    "en": "English"
+  },
+  "legend": "<b>A</b> fixed (thin) · <b>B</b> rotated (bold) · yellow: current rotation axis with arc · drag: rotate view, wheel: zoom",
+  "header": {
+    "title": "Rotation Matrices",
+    "sub": "Set angles, read the matrix, convert coordinates between frames."
+  },
+  "conv": {
+    "summary": "Conventions",
+    "c1": "Right-handed coordinate system, z-axis points up. Positive rotation follows the right-hand rule (thumb along the axis).",
+    "c2": "Column vectors: p′ = R · p. The columns of R are the axes x′, y′, z′ of the rotated frame B, expressed in coordinates of A.",
+    "c3": "Euler sequence: θ<sub>1</sub>, θ<sub>2</sub>, θ<sub>3</sub> belong to the first, second and third rotation axis of the selected order.",
+    "c4": "Extrinsic: R = R<sub>3</sub>·R<sub>2</sub>·R<sub>1</sub>. Intrinsic: R = R<sub>1</sub>·R<sub>2</sub>·R<sub>3</sub>.",
+    "c5": "Chain A→B→C: R<sub>AC</sub> = R<sub>AB</sub> · R<sub>BC</sub>. The angles φ<sub>1..3</sub> of frame C are measured relative to B."
+  },
+  "settings": {
+    "title": "Settings",
+    "kind": "Type",
+    "kindTitle": "Active: the body is rotated within the fixed frame. Passive: the coordinate frame is rotated, the body stays in place.",
+    "active": "active",
+    "passive": "passive",
+    "axes": "Axes",
+    "axesTitle": "Extrinsic: rotations about the fixed axes of A. Intrinsic: rotations about the axes as they have already been rotated.",
+    "extrinsic": "extrinsic",
+    "intrinsic": "intrinsic",
+    "order": "Order",
+    "orderAria": "Rotation order",
+    "swap": "Reverse order",
+    "swapTitle": "Reverses the order; each axis keeps its angle",
+    "unit": "Unit",
+    "deg": "degrees",
+    "rad": "radians",
+    "modeActive": "Active: the body is rotated; frame B is attached to the body.",
+    "modePassive": "Passive: the body stays in place; only the coordinate frame B is rotated."
+  },
+  "angles": {
+    "title": "Angles",
+    "chain": "Chain A→B→C: second frame C relative to B",
+    "row": "{sym}<sub>{n}</sub> about <b class=\"ax{a}\">{a}</b>",
+    "rowAria": "Angle {sym}{n}",
+    "rowAriaNum": "Angle {sym}{n} value",
+    "linkedTitle": "Gimbal Lock: θ₁ and θ₃ rotate about the same axis",
+    "point": "Point p",
+    "pointA": "Point p<sub>A</sub>",
+    "pointB": "Point p<sub>B</sub>",
+    "pointC": "Point p<sub>C</sub>",
+    "play": "Play rotation",
+    "reset": "Reset",
+    "presets": "Presets",
+    "preZ90": "90° about z",
+    "preX90": "90° about x",
+    "preGimbal": "Gimbal Lock",
+    "preNc": "90° about x and z",
+    "preChain": "Chain A→B→C",
+    "steps": "Intermediate frames",
+    "arc": "Rotation axis and arc",
+    "proj": "Projections of p",
+    "rings": "Gimbal rings"
+  },
+  "rings": {
+    "note": "From outside to inside: {list}.",
+    "item": "ring {n} about <b class=\"ax{a}\">{a}</b> ({ang})",
+    "extr": " With “extrinsic”, the rings show the equivalent intrinsic sequence in reverse order.",
+    "body": " The body hangs in the innermost ring."
+  },
+  "math": {
+    "single": "Elementary rotations",
+    "singleAB": "Elementary rotations of R<sub>AB</sub>",
+    "angleLine": "R<sub>{a}</sub>({sym}<sub>{n}</sub>) with {sym}<sub>{n}</sub> = {val}",
+    "total": "Combined matrix {nm}",
+    "howExtr": "Extrinsic: the rotation by θ₁ is the rightmost factor and acts first; each further factor is added on the left and rotates about the fixed axes of A.",
+    "howIntr": "Intrinsic: the factors appear in rotation order from left to right; each rotation is about the axis as already rotated.",
+    "columns": "The columns are the axes <b class=\"axx\">x′</b>, <b class=\"axy\">y′</b>, <b class=\"axz\">z′</b> of B in coordinates of A, shown as bold arrows in the 3D view.",
+    "prev": "Previous matrix",
+    "prevDev": "largest difference: {v}",
+    "lock": "<b>Gimbal Lock{tag}:</b> the middle angle ({mid}) is at {where}. The first and third rotation axes coincide, so θ<sub>1</sub> and θ<sub>3</sub> produce (almost) the same rotation and one degree of freedom is lost.",
+    "lockProper": "0° or 180°",
+    "lockTB": "±90°",
+    "chainTitle": "Frame C relative to B: R<sub>BC</sub>",
+    "chainCols": "The columns of R<sub>BC</sub> are the axes of C in coordinates of B.",
+    "chainHead": "Chain: R<sub>AC</sub> = R<sub>AB</sub> · R<sub>BC</sub>",
+    "chainNote": "The columns of R<sub>AC</sub> are the axes <b class=\"axx\">x″</b>, <b class=\"axy\">y″</b>, <b class=\"axz\">z″</b> of C in coordinates of A. Order matters: R<sub>BC</sub> · R<sub>AB</sub> would give a different result.",
+    "lockBC": "<b>Gimbal Lock (B→C):</b> the middle angle φ<sub>2</sub> is at {where}.",
+    "pointTitle": "Coordinate transformation of p",
+    "pActive": "Active: p is a point on the body (coordinates in B). Its position in A follows from R.",
+    "pPassive": "Passive: p is a fixed point in space (coordinates in A). Frame B rotates; the coordinates in B follow from Rᵀ.",
+    "pChainActive": "Active: p is a point on the body (coordinates in C). It is converted step by step to B and then to A.",
+    "pChainPassive": "Passive: p is a fixed point in space (coordinates in A). Its coordinates in B and C follow from the transposed matrices.",
+    "props": "Properties",
+    "propsAC": "Properties of R<sub>AC</sub>",
+    "selftest": "Self-test: {ok}/{n} passed",
+    "quat": "Quaternion and axis–angle",
+    "quatBody": "q = (w, x, y, z) = ({q})<br>Axis n = ({n})<br>Angle = {deg}° ({rad} rad)"
+  },
+  "euler": {
+    "title": "Inverse: matrix → angles",
+    "introSingle": "Angles that produce the current matrix R in the order {order} ({mode}).",
+    "introChain": "The total rotation R<sub>AC</sub> as a single angle sequence in the order {order} ({mode}).",
+    "solution": "Solution {n}: ",
+    "apply": "apply",
+    "gimbal": "<b>Gimbal Lock:</b> θ<sub>1</sub> and θ<sub>3</sub> are not unique; only their sum or difference is determined. θ<sub>3</sub> has been set to 0.",
+    "two": "Both angle sequences produce exactly the same matrix. The second solution is obtained by shifting θ<sub>1</sub> and θ<sub>3</sub> by 180° and replacing θ<sub>2</sub> with 180° − θ<sub>2</sub> (for sequences whose first and last axes are equal, such as z-y-z, with −θ<sub>2</sub>).",
+    "chainNote": "In the chain, the total rotation cannot be applied to the A→B sliders. Turn the chain off to apply angles."
+  },
+  "editor": {
+    "title": "Enter a matrix",
+    "note": "Enter nine values. The tool checks whether it is a rotation and converts it into angles of the selected order. Row by row: the first row holds the x-components of the columns.",
+    "cellAria": "Matrix element row {r}, column {c}",
+    "project": "Orthonormalize",
+    "apply": "Apply as angles",
+    "reset": "Load current matrix",
+    "missing": "Please enter all nine values.",
+    "valid": "Valid rotation matrix: max |DᵀD − I| = {e}, det = {d}. It will be orthonormalized exactly when applied.",
+    "reflection": "The columns are orthonormal, but det = {d}: this is a reflection, not a rotation. “Orthonormalize” produces a right-handed frame.",
+    "invalid": "Not a rotation matrix: max |DᵀD − I| = {e}, det = {d}. “Orthonormalize” turns it into a valid rotation (Gram–Schmidt on the first two columns, third column as cross product)."
+  },
+  "export": {
+    "title": "Export and share",
+    "format": "Format",
+    "formatAria": "Export format",
+    "numpy": "NumPy (Python)",
+    "matlab": "MATLAB",
+    "latex": "LaTeX",
+    "text": "Plain text",
+    "copy": "Copy",
+    "copied": "Copied",
+    "textAria": "Exported matrix",
+    "linkAria": "Link to this setting",
+    "linkCopy": "Copy link",
+    "linkNote": "The link stores order, angles, switches, point and language. Whoever opens it sees exactly this setting.",
+    "conv": "right-handed, z up, column vectors: {rel}",
+    "info": "Euler {order}, {mode}, θ = ({ang})°",
+    "infoChain": ", φ = ({ang})°"
+  },
+  "explain": {
+    "summary": "Explanations",
+    "activePassive": "<b>Active and passive:</b> in the active view, the body is rotated by R (p_A = R · p_B). In the passive view, the body stays in place and the coordinate frame rotates; the coordinates of the fixed point change with Rᵀ (p_B = Rᵀ · p_A).",
+    "intrExtr": "<b>Intrinsic and extrinsic:</b> the same three numbers lead to different final orientations depending on the reading. Intrinsic XYZ with (a, b, c) equals extrinsic ZYX with (c, b, a).",
+    "noncomm": "<b>Non-commutativity:</b> “Reverse order” changes the matrix even though each axis keeps its angle. Try the preset “90° about x and z”.",
+    "rightHand": "<b>Right-hand rule:</b> if the thumb of your right hand points along the axis, the curled fingers show the positive direction of rotation.",
+    "chain": "<b>Chain A→B→C:</b> a second frame C is rotated relative to B. The matrices are chained from left to right: R_AC = R_AB · R_BC. A chain of two Euler sequences is again a rotation and can be written as a single angle sequence under “Inverse”.",
+    "gimbal": "<b>Gimbal rings and Gimbal Lock:</b> a gimbal rotates the body in three nested rings. The outer ring turns about the first axis, each further ring about an axis carried along by the ring before it. This is exactly the intrinsic rotation sequence. When the middle ring is at 90°, the outer and inner rings lie in one plane: both then rotate about the same axis and one degree of freedom is lost.",
+    "inverse": "<b>Inverse:</b> almost every matrix is produced by two angle sequences. At Gimbal Lock there are infinitely many, because only the sum or difference of θ₁ and θ₃ is determined. The tool then sets θ₃ = 0."
+  },
+  "scene": {
+    "noWebgl": "The 3D view could not be started (WebGL not available)."
+  },
+  "lesson": {
+    "title": "Lesson: Gimbal Lock",
+    "intro": "Five short steps with gimbal rings: why, in one particular position, two sliders do the same thing and one direction of rotation is lost.",
+    "start": "Start lesson",
+    "stepOf": "Step {n} of {total}",
+    "prev": "Back",
+    "next": "Next",
+    "end": "End lesson",
+    "s1": {
+      "title": "Three rings, three axes",
+      "body": "<p>A gimbal holds the body in three nested rings. Each slider turns one ring: the outer one about a fixed axis, the inner ones about axes carried along by the outer rings. This is exactly the intrinsic rotation sequence.</p><p>Move θ<sub>1</sub>, θ<sub>2</sub> and θ<sub>3</sub> one after another. The three coloured lines through the origin show the axis each slider is currently rotating about.</p>"
+    },
+    "s2": {
+      "title": "Tilt the middle ring",
+      "body": "<p>Slowly drag θ<sub>2</sub> to {deg}° and watch the mobility below. It measures how independent the three rotation axes are: 100 % means they are mutually perpendicular, 0 % means they lie in one plane.</p>",
+      "act": "Move θ₂ to {deg}°"
+    },
+    "s3": {
+      "title": "Two sliders, one axis",
+      "body": "<p>θ<sub>2</sub> is at {deg}°. The rotation axes of θ<sub>1</sub> and θ<sub>3</sub> now coincide, and both sliders are highlighted. They rotate the body about the same axis, so only their sum or difference matters: one of them no longer has an effect of its own.</p>",
+      "act": "Change θ₁ by 30°, compensate with θ₃"
+    },
+    "s4": {
+      "title": "Which rotation is missing?",
+      "body": "<p>All three rotation axes now lie in one plane. No slider can rotate about the axis perpendicular to it (violet line) from this position. The rotation itself is still possible, but the angles have to jump to get there.</p>",
+      "act": "Rotate 5° about the missing axis"
+    },
+    "s5": {
+      "title": "Ways out",
+      "body": "<p>Gimbal Lock is a property of the angle description, not of the rotation: the matrix remains a perfectly ordinary rotation with det = 1. Ways out are a different rotation order whose lock lies elsewhere, or representations without such points, such as quaternions and axis–angle. Mechanical gimbals sometimes get a fourth ring for this reason.</p>",
+      "act": "Same orientation, different order"
+    },
+    "mobility": "Mobility",
+    "angle13": "The axes of θ<sub>1</sub> and θ<sub>3</sub> enclose {deg}°.",
+    "angle13Lock": " They lie on one line: Gimbal Lock.",
+    "done": "Done: θ₂ is in the lock. Go on to the next step.",
+    "toGo": "{deg}° to go until the lock.",
+    "relock": "Set θ₂ back to {deg}°",
+    "msgTrade": "θ<sub>1</sub> was increased by 30°, θ<sub>3</sub> was {dir} by 30°. Largest change in the matrix: {dev}. The orientation is identical even though two sliders moved, because here {what} matters.",
+    "dirDown": "decreased",
+    "dirUp": "increased",
+    "whatSum": "only θ₁ + θ₃",
+    "whatDiff": "only θ₁ − θ₃",
+    "msgNudge": "The orientation changed by only 5°. To get there, the angles jump from ({before}) to ({after}): θ<sub>1</sub> by {d1}°, θ<sub>2</sub> by {d2}°, θ<sub>3</sub> by {d3}°. Close to the lock these jumps become arbitrarily large, which is why Euler angles are unsuitable there for control and animation.",
+    "msgReorder": "The same orientation in the order {order}: θ = ({ang}). The matrix is unchanged (difference {dev}), but the mobility is now {mob} %. So the lock depends on the chosen description, not on the orientation."
+  }
+}
