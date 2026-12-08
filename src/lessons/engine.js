@@ -55,6 +55,7 @@ export function createLessonEngine(app, lessons) {
   }
   function start(id) {
     const L = lessons.find(l => l.id === id); if (!L) return;
+    if (app.onLessonStart) app.onLessonStart();
     ses = { lesson: L, step: 0, met: [], acted: [], hint: false, msg: null };
     flash = null; confirmReset = false;
     app.setAll(clone({ ...BASE, ...patchOf(L.setup) }));
@@ -163,5 +164,8 @@ export function createLessonEngine(app, lessons) {
     return { target: S && S.target ? S.target() : null, ringAxes: !!(ses && ses.lesson.ringAxes), missingAxis: !!(S && S.missingAxis) };
   }
 
-  return { render, onUpdate, handle, onTolerance, sceneOptions, active: () => !!ses };
+  /** Laufende Lektion verlassen (z. B. wenn eine Übungsaufgabe startet). */
+  function leave() { if (ses) close(false); }
+
+  return { render, onUpdate, handle, onTolerance, sceneOptions, leave, active: () => !!ses, tolerance: () => progress.tol };
 }

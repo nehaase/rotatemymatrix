@@ -9,7 +9,8 @@ import { state, rt, md, $ } from "./state.js";
 import { angTxt, orderLabel } from "./format.js";
 import { prefersReducedMotion } from "./motion.js";
 import { drawMath, drawEuler } from "./mathView.js";
-import { buildEditor, relabelEditor, readDraft, writeDraft, validateDraft, syncEditor } from "./editor.js";
+import { createQuiz } from "./quiz.js";
+import { buildEditor, setEditorLock, relabelEditor, readDraft, writeDraft, validateDraft, syncEditor } from "./editor.js";
 import { exportText, copyText } from "./export.js";
 import { encodeState, decodeState } from "./permalink.js";
 import { t, setLang, getLang, LANGS, resolveLang, loadStoredLang, storeLang, applyStatic } from "../i18n/index.js";
@@ -33,7 +34,7 @@ export function update() {
   const chain = state.chain, fr = computeFrames(state, rt.kA);
   const { c, c2, Rt, pA, pB, pC, pL } = fr;
   drawMath(c, c2, Rt, pA, pB, pC); lastSols = drawEuler(Rt); syncEditor(c.R); drawExport(Rt);
-  if (sceneReady()) drawScene(c, c2, Rt, pA, pL, state, rt.kA, lessons.sceneOptions());
+  if (sceneReady()) drawScene(c, c2, Rt, pA, pL, state, rt.kA, quiz.sceneOptions() || lessons.sceneOptions());
   lessons.onUpdate(fr);
   // Im Gimbal Lock die beiden Regler markieren, die auf dieselbe Achse wirken
   const lockNow = isLock(state.order, state.ang);
@@ -94,7 +95,9 @@ export function swapOrder() {
   setOrderSelect(state.order); buildRows(); update();
 }
 
-const lessons = createLessonEngine({ update, syncRows, buildRows, stopAnim, setAll, setOrderSelect, swapOrder }, LESSONS);
+// Lektion und Übungsaufgabe schließen sich gegenseitig aus (beide nutzen die Ziellage im 3D-Bild).
+const lessons = createLessonEngine({ update, syncRows, buildRows, stopAnim, setAll, setOrderSelect, swapOrder, onLessonStart: () => quiz.end() }, LESSONS);
+const quiz = createQuiz({ update, setAll, setEditorLock, leaveLesson: () => lessons.leave(), tolerance: () => lessons.tolerance() });
 
 const PRE = {
   z90: { order: "XYZ", ang: [0, 0, 90], p: [1, 0, 0], last: 2, lastG: 0, chain: false, extr: true },
@@ -115,6 +118,7 @@ function applyLang(l, persist) {
   relabelEditor();
   buildRows();
   lessons.render();
+  quiz.render();
 }
 
 export function init() {
@@ -160,7 +164,15 @@ export function init() {
   // Lektion (Event-Delegation, da die Inhalte neu gezeichnet werden)
   $("#lessonSec").addEventListener("click", e => { const b = e.target.closest("button[data-lact]"); if (b && !b.disabled) lessons.handle(b); });
   $("#lessonSec").addEventListener("change", e => { if (e.target.id === "ltol") lessons.onTolerance(e.target.value); });
+  // Übungsmodus
+  $("#quizSec").addEventListener("click", e => quiz.handle(e));
+  $("#quizSec").addEventListener("change", e => quiz.onChange(e));
+  $("#quizSec").addEventListener("keydown", e => quiz.onKey(e));
   syncPoint();
   initScene($("#view"));
+  if (state.quiz) quiz.restore(state.quiz); // Aufgabe aus dem Link
+  // Wird ein anderer Link im selben Tab geöffnet (nur der #-Teil ändert sich), neu laden.
+  // replaceState beim eigenen Aktualisieren des Links löst kein hashchange aus.
+  window.addEventListener("hashchange", () => location.reload());
   update();
 }

@@ -6,6 +6,10 @@ import { md, $ } from "./state.js";
 import { t } from "../i18n/index.js";
 
 const editIn = [];
+let locked = false; // während einer Übungsaufgabe „Matrix erzeugen“ gesperrt
+
+/** Sperrt „Als Winkel übernehmen“ (sonst ließe sich die Zielmatrix einfach abtippen). */
+export function setEditorLock(v) { locked = !!v; validateDraft(); }
 
 export function buildEditor() {
   const g = $("#mgrid");
@@ -34,7 +38,9 @@ export function validateDraft() {
   if (ok) setStat(t("editor.valid", { e: sci(e), d: d.toFixed(4) }), "good");
   else if (e < 2e-3 && d < 0) setStat(t("editor.reflection", { d: d.toFixed(3) }), "bad");
   else setStat(t("editor.invalid", { e: e.toFixed(3), d: d.toFixed(3) }), "bad");
-  $("#mapply").disabled = !ok; $("#mproj").disabled = ok || !orthonormalize(D); $("#mreset").disabled = !md.dirty;
+  const apply = $("#mapply");
+  apply.disabled = !ok || locked; apply.title = locked ? t("quiz.editorLocked") : "";
+  $("#mproj").disabled = ok || !orthonormalize(D); $("#mreset").disabled = !md.dirty;
 }
 
 export function syncEditor(R) {

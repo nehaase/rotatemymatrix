@@ -387,5 +387,94 @@
       "msgNudge": "Die Lage hat sich nur um 5° gedreht. Die Winkel springen dafür von ({before}) auf ({after}): θ<sub>1</sub> um {d1}°, θ<sub>2</sub> um {d2}°, θ<sub>3</sub> um {d3}°. Nahe am Lock werden diese Sprünge beliebig groß, deshalb sind Euler-Winkel dort für Regelungen und Animationen ungeeignet.",
       "msgReorder": "Dieselbe Lage in der Reihenfolge {order}: θ = ({ang}). Die Matrix ist unverändert (Abweichung {dev}), aber die Beweglichkeit liegt jetzt bei {mob} %. Der Lock hängt also an der gewählten Beschreibung, nicht an der Lage."
     }
+  },
+  "quiz": {
+    "heading": "Üben",
+    "intro": "Zufällige Aufgaben in drei Schwierigkeitsstufen. Jede Aufgabe hat eine Nummer (Seed) und steht im Link, sodass sie sich genau wiederholen und teilen lässt.",
+    "typeLabel": "Aufgabentyp",
+    "levelLabel": "Schwierigkeit",
+    "type": {
+      "pose": "Lage erreichen",
+      "matrix": "Matrix erzeugen",
+      "point": "Punkt umrechnen",
+      "recog": "Matrix erkennen",
+      "mix": "Gemischt"
+    },
+    "level": {
+      "l1": "1 · eine Achse",
+      "l2": "2 · zwei Achsen, 90°-Schritte",
+      "l3": "3 · beliebige Winkel"
+    },
+    "newTask": "Neue Aufgabe",
+    "nextTask": "Nächste Aufgabe",
+    "end": "Üben beenden",
+    "check": "Prüfen",
+    "reveal": "Lösung zeigen",
+    "taskNo": "Aufgabe Nr. {seed}",
+    "and": " und ",
+    "pointAria": "{c}-Koordinate von p_B",
+    "editorLocked": "Während einer Aufgabe „Matrix erzeugen“ gesperrt",
+    "stats": {
+      "attempts": "Versuche: {n}",
+      "errors": "Fehler: {n}",
+      "time": "Zeit:",
+      "streak": "Serie: {n} (Rekord {best})",
+      "solved": "Gelöst: {solved} von {total} Aufgaben"
+    },
+    "task": {
+      "pose": "Bringe das Objekt in die Ziellage",
+      "poseText": "Die Ziellage ist halbtransparent im 3D-Bild. Stelle sie mit den Reglern oben ein. Reihenfolge und Lesart (extrinsisch/intrinsisch) darfst du frei wählen; jede Einstellung mit derselben Lage zählt. Dann „Prüfen“.",
+      "matrix": "Erzeuge diese Matrix",
+      "matrixText": "Wähle oben Reihenfolge, Lesart und Winkel so, dass genau diese Matrix entsteht. Jede Lösung, die dieselbe Matrix ergibt, zählt. Der Matrix-Editor ist während dieser Aufgabe gesperrt.",
+      "point": "Rechne den Punkt um",
+      "pointText": "Das System B ist gegenüber A um R gedreht (Spalten von R = Achsen von B in Koordinaten von A, im 3D-Bild als dünne Achsen). Ein fester Punkt hat in A die Koordinaten p<sub>A</sub>. Berechne seine Koordinaten p<sub>B</sub> in B.",
+      "pointTol": "Auf zwei Nachkommastellen genau (Abweichung je Koordinate höchstens {tol}). Komma oder Punkt sind erlaubt.",
+      "recog": "Welche Matrix gehört zur Ziellage?",
+      "recogText": "Die Ziellage ist halbtransparent im 3D-Bild. Wähle die Matrix, die das Objekt aus der Ausgangslage dorthin dreht."
+    },
+    "fb": {
+      "correct": "Richtig!",
+      "poseWrong": "Noch nicht: Die Lage weicht um {dev}° von der Ziellage ab (Toleranz {tol}°).",
+      "matrixWrong": "Noch nicht: Deine Matrix weicht um einen Drehwinkel von {dev}° von der Zielmatrix ab (Toleranz {tol}°).",
+      "pointWrong": "Noch nicht richtig. Größte Abweichung einer Koordinate: {err}.",
+      "pointTransposed": "Noch nicht richtig. Du hast vermutlich R statt Rᵀ verwendet: R · p<sub>A</sub> rechnet von B nach A, gesucht ist der umgekehrte Weg.",
+      "pointInvalid": "Bitte drei Zahlen eingeben.",
+      "recogNone": "Bitte zuerst eine Matrix auswählen.",
+      "recogWrong": "Leider nicht. {letter} ist {kind}.",
+      "revealed": "Lösung angezeigt. Die Serie beginnt von vorn."
+    },
+    "hint": {
+      "button": "Tipp ({n}/{total})",
+      "pose1": "Schau, wohin die Nase (x′, rot) in der Ziellage zeigt. Bring zuerst x′ an die richtige Stelle und dreh dann um x′, bis der Rest passt.",
+      "matrix1": "Lies die Spalten: Sie sind die Achsen x′, y′, z′ des gedrehten Systems in Koordinaten von A. Wohin zeigt x′?",
+      "axes": "Es genügen Drehungen um {axes}.",
+      "order": "Die Aufgabe wurde mit der Reihenfolge {order} ({mode}) erzeugt. Andere Reihenfolgen gehen auch, brauchen aber andere Winkel.",
+      "first": "Eine mögliche Lösung: Reihenfolge {order} ({mode}), θ<sub>{n}</sub> = {ang}° um {axis}.",
+      "point1": "Es gilt p<sub>B</sub> = Rᵀ · p<sub>A</sub>. Die Zeilen von Rᵀ sind die Spalten von R, also die Achsen x′, y′, z′.",
+      "point2": "Rᵀ = {mat}",
+      "point3": "Erste Koordinate: x<sub>B</sub> = x′ · p<sub>A</sub> = {calc} = {val}.",
+      "recog1": "Die Spalten der richtigen Matrix sind die Achsen der Ziellage. Wohin zeigt dort x′ (rot)?",
+      "recog2": "x′ der Ziellage zeigt nach ({col}). Das ist die erste Spalte der richtigen Matrix.",
+      "recog3": "{a} und {b} scheiden aus."
+    },
+    "kind": {
+      "correct": "die richtige Matrix",
+      "transpose": "die Transponierte Rᵀ, also die Drehung in die Gegenrichtung",
+      "reading": "die Matrix mit vertauschter Reihenfolge der Faktoren (andere Lesart: intrinsisch statt extrinsisch oder umgekehrt)",
+      "sign": "die Matrix mit einem Winkel mit falschem Vorzeichen",
+      "axis": "eine Matrix mit denselben Winkeln, aber um andere Achsen",
+      "random": "eine ganz andere Drehung"
+    },
+    "sol": {
+      "title": "Musterlösung",
+      "one": "Eine Lösung: Reihenfolge {order} ({mode}), θ = ({ang}).",
+      "any": "Jede andere Wahl von Reihenfolge, Lesart und Winkeln, die dieselbe Matrix ergibt, ist ebenso richtig.",
+      "mine": "Deine Lösung: {order} ({mode}), θ = ({ang}), Abweichung {dev}°.",
+      "point": "Passiv umrechnen mit der Transponierten:",
+      "pointRows": "Jede Koordinate in B ist das Skalarprodukt einer Achse von B mit p<sub>A</sub>:",
+      "recogRight": "Richtig ist <b>{letter}</b>.",
+      "recogCols": "Ihre Spalten sind die Achsen der Ziellage: x′ = ({x}), y′ = ({y}), z′ = ({z}). Die anderen Matrizen:",
+      "generated": "So entsteht die Ziellage:"
+    }
   }
 }

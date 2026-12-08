@@ -115,7 +115,7 @@ export const sceneReady = () => !!renderer;
 /** c: Teilmatrizen A->B, c2: B->C (oder null), Rt: Gesamtdrehung, pA: Punkt in A, pL: Punkt im letzten System.
     s: Zustand, kA: Animationsfaktor.
     opt (aus der Lektion): target = Ziellage (Matrix) oder null, ringAxes = Drehachsen der Ringe zeigen,
-    missingAxis = fehlende Achse im Gimbal Lock zeigen. */
+    missingAxis = fehlende Achse im Gimbal Lock zeigen, targetFrameOnly = von der Ziellage nur die Achsen zeigen. */
 export function drawScene(c, c2, Rt, pA, pL, s, kA, opt = {}) {
   const chain = !!c2, angK = s.ang.map(a => a * kA);
   setM(objG, s.active ? Rt : I3());
@@ -124,7 +124,8 @@ export function drawScene(c, c2, Rt, pA, pL, s, kA, opt = {}) {
   setM(mid1, c.P[0]); setM(mid2, c.P[1]); mid1.visible = mid2.visible = s.steps;
   mid3.visible = mid4.visible = s.steps && chain;
   if (chain) { setM(mid3, mul(c.R, c2.P[0])); setM(mid4, mul(c.R, c2.P[1])); }
-  ghostG.visible = ghostF.visible = !!opt.target;
+  ghostG.visible = !!opt.target && !opt.targetFrameOnly;
+  ghostF.visible = !!opt.target;
   if (opt.target) { setM(ghostG, opt.target); setM(ghostF, opt.target); }
   pm.position.copy(V(pA));
   const col = j => [0, 1, 2].map(i => Rt[i][j]);

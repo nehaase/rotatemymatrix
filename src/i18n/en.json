@@ -387,5 +387,94 @@
       "msgNudge": "The orientation changed by only 5°. To get there, the angles jump from ({before}) to ({after}): θ<sub>1</sub> by {d1}°, θ<sub>2</sub> by {d2}°, θ<sub>3</sub> by {d3}°. Close to the lock these jumps become arbitrarily large, which is why Euler angles are unsuitable there for control and animation.",
       "msgReorder": "The same orientation in the order {order}: θ = ({ang}). The matrix is unchanged (difference {dev}), but the mobility is now {mob} %. So the lock depends on the chosen description, not on the orientation."
     }
+  },
+  "quiz": {
+    "heading": "Practice",
+    "intro": "Random tasks at three difficulty levels. Every task has a number (seed) and is stored in the link, so it can be repeated exactly and shared.",
+    "typeLabel": "Task type",
+    "levelLabel": "Difficulty",
+    "type": {
+      "pose": "Reach an orientation",
+      "matrix": "Build a matrix",
+      "point": "Transform a point",
+      "recog": "Recognise a matrix",
+      "mix": "Mixed"
+    },
+    "level": {
+      "l1": "1 · one axis",
+      "l2": "2 · two axes, 90° steps",
+      "l3": "3 · arbitrary angles"
+    },
+    "newTask": "New task",
+    "nextTask": "Next task",
+    "end": "Stop practising",
+    "check": "Check",
+    "reveal": "Show solution",
+    "taskNo": "Task no. {seed}",
+    "and": " and ",
+    "pointAria": "{c} coordinate of p_B",
+    "editorLocked": "Locked during a “Build a matrix” task",
+    "stats": {
+      "attempts": "Attempts: {n}",
+      "errors": "Errors: {n}",
+      "time": "Time:",
+      "streak": "Streak: {n} (best {best})",
+      "solved": "Solved: {solved} of {total} tasks"
+    },
+    "task": {
+      "pose": "Bring the object into the target orientation",
+      "poseText": "The target orientation is shown semi-transparent in the 3D view. Reach it with the sliders above. You may choose the order and the reading (extrinsic/intrinsic) freely; any setting with the same orientation counts. Then press “Check”.",
+      "matrix": "Build this matrix",
+      "matrixText": "Choose the order, reading and angles above so that exactly this matrix results. Any solution that gives the same matrix counts. The matrix editor is locked during this task.",
+      "point": "Transform the point",
+      "pointText": "Frame B is rotated relative to A by R (columns of R = axes of B in coordinates of A, shown as thin axes in the 3D view). A fixed point has the coordinates p<sub>A</sub> in A. Compute its coordinates p<sub>B</sub> in B.",
+      "pointTol": "Accurate to two decimal places (at most {tol} off per coordinate). Comma or point are both accepted.",
+      "recog": "Which matrix belongs to the target orientation?",
+      "recogText": "The target orientation is shown semi-transparent in the 3D view. Choose the matrix that rotates the object from the starting orientation to it."
+    },
+    "fb": {
+      "correct": "Correct!",
+      "poseWrong": "Not yet: the orientation is {dev}° away from the target (tolerance {tol}°).",
+      "matrixWrong": "Not yet: your matrix differs from the target matrix by a rotation angle of {dev}° (tolerance {tol}°).",
+      "pointWrong": "Not quite. Largest difference in one coordinate: {err}.",
+      "pointTransposed": "Not quite. You probably used R instead of Rᵀ: R · p<sub>A</sub> converts from B to A; you need the opposite direction.",
+      "pointInvalid": "Please enter three numbers.",
+      "recogNone": "Please choose a matrix first.",
+      "recogWrong": "Not this one. {letter} is {kind}.",
+      "revealed": "Solution shown. The streak starts over."
+    },
+    "hint": {
+      "button": "Hint ({n}/{total})",
+      "pose1": "See where the nose (x′, red) points in the target orientation. Put x′ in place first, then rotate about x′ until the rest matches.",
+      "matrix1": "Read the columns: they are the axes x′, y′, z′ of the rotated frame in coordinates of A. Where does x′ point?",
+      "axes": "Rotations about {axes} are enough.",
+      "order": "The task was generated with the order {order} ({mode}). Other orders work too, but need different angles.",
+      "first": "One possible solution: order {order} ({mode}), θ<sub>{n}</sub> = {ang}° about {axis}.",
+      "point1": "p<sub>B</sub> = Rᵀ · p<sub>A</sub>. The rows of Rᵀ are the columns of R, i.e. the axes x′, y′, z′.",
+      "point2": "Rᵀ = {mat}",
+      "point3": "First coordinate: x<sub>B</sub> = x′ · p<sub>A</sub> = {calc} = {val}.",
+      "recog1": "The columns of the correct matrix are the axes of the target orientation. Where does x′ (red) point there?",
+      "recog2": "x′ of the target points to ({col}). That is the first column of the correct matrix.",
+      "recog3": "{a} and {b} can be ruled out."
+    },
+    "kind": {
+      "correct": "the correct matrix",
+      "transpose": "the transpose Rᵀ, i.e. the rotation in the opposite direction",
+      "reading": "the matrix with the factors in reverse order (the other reading: intrinsic instead of extrinsic or vice versa)",
+      "sign": "the matrix with one angle of the wrong sign",
+      "axis": "a matrix with the same angles but about different axes",
+      "random": "a completely different rotation"
+    },
+    "sol": {
+      "title": "Worked solution",
+      "one": "One solution: order {order} ({mode}), θ = ({ang}).",
+      "any": "Any other choice of order, reading and angles that gives the same matrix is equally correct.",
+      "mine": "Your solution: {order} ({mode}), θ = ({ang}), off by {dev}°.",
+      "point": "Passive transformation with the transpose:",
+      "pointRows": "Each coordinate in B is the dot product of an axis of B with p<sub>A</sub>:",
+      "recogRight": "The correct answer is <b>{letter}</b>.",
+      "recogCols": "Its columns are the axes of the target orientation: x′ = ({x}), y′ = ({y}), z′ = ({z}). The other matrices:",
+      "generated": "This is how the target orientation is produced:"
+    }
   }
 }

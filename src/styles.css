@@ -78,3 +78,16 @@ details p,details li{color:var(--mute);margin:6px 0}
 .ltitle:focus,.lcount:focus{outline:none}
 .ltitle:focus-visible,.lcount:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:480px){.llist li{flex-direction:column;align-items:flex-start}}
+/* Übungsmodus */
+.qstats{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:13px}
+.qstats span{white-space:nowrap}
+.qopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:8px 0}
+.qopt{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.qopt.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.qopt:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.qopt input{accent-color:var(--accent)}
+.qlist{margin:8px 0;padding-left:20px;color:var(--mute)}
+.qlist li{margin:4px 0}
+.qsol{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.lgoal.bad{color:var(--warn)}
+#quiz .pt input{width:80px}
