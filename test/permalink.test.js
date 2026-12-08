@@ -2,14 +2,14 @@ import { describe, it, expect } from "vitest";
 import { encodeState, decodeState } from "../src/ui/permalink.js";
 import { DEFAULT_STATE } from "../src/ui/state.js";
 
-const KEYS = ["order", "ang", "extr", "active", "unit", "p", "chain", "ang2", "steps", "arc", "proj", "rings"];
+const KEYS = ["order", "ang", "extr", "active", "unit", "p", "chain", "ang2", "steps", "arc", "proj", "rings", "lang"];
 
 describe("Permalink", () => {
   it("Standardzustand ergibt das bekannte Format", () => {
-    expect(encodeState(DEFAULT_STATE())).toBe("o=XYZ&a=40,25,60&e=1&m=1&u=deg&p=1,0.5,0.8&c=0&b=25,35,0&s=0&w=1&j=1&g=0");
+    expect(encodeState(DEFAULT_STATE())).toBe("o=XYZ&a=40,25,60&e=1&m=1&u=deg&p=1,0.5,0.8&c=0&b=25,35,0&s=0&w=1&j=1&g=0&l=de");
   });
   it("Kodieren und Dekodieren ergibt denselben Zustand", () => {
-    const s = { ...DEFAULT_STATE(), order: "ZXZ", ang: [-12.5, 170, 3], extr: false, active: false, unit: "rad", p: [-1, 2, 0.25], chain: true, ang2: [1, 2, 3], steps: true, arc: false, proj: false, rings: true };
+    const s = { ...DEFAULT_STATE(), order: "ZXZ", ang: [-12.5, 170, 3], extr: false, active: false, unit: "rad", p: [-1, 2, 0.25], chain: true, ang2: [1, 2, 3], steps: true, arc: false, proj: false, rings: true, lang: "en" };
     const d = decodeState("#" + encodeState(s));
     for (const k of KEYS) expect(d[k]).toEqual(s[k]);
   });
@@ -20,6 +20,14 @@ describe("Permalink", () => {
   it("bestehende Links aus der Einzeldatei-Version bleiben gültig", () => {
     const d = decodeState("#o=ZYX&a=60,0,0&e=1&m=1&u=deg&p=1,0,0&c=1&b=0,45,0&s=0&w=1&j=1&g=0");
     expect(d).toEqual({ order: "ZYX", ang: [60, 0, 0], ang2: [0, 45, 0], p: [1, 0, 0], extr: true, active: true, chain: true, steps: false, arc: true, proj: true, rings: false, unit: "deg" });
+  });
+  it("alte Links ohne Sprache setzen keine Sprache (dann gilt localStorage/Browser)", () => {
+    expect(decodeState("#o=XYZ&a=1,2,3")).not.toHaveProperty("lang");
+  });
+  it("Sprache de/en wird übernommen, andere ignoriert", () => {
+    expect(decodeState("#l=en").lang).toBe("en");
+    expect(decodeState("#l=de").lang).toBe("de");
+    expect(decodeState("#l=fr")).toEqual({});
   });
   it("akzeptiert auch Folgen außerhalb des Menüs (z. B. XYX)", () => {
     expect(decodeState("o=XYX").order).toBe("XYX");
