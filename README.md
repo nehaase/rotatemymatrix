@@ -32,6 +32,13 @@ Interaktives Lernwerkzeug im Browser, das Rotationsmatrizen und Koordinatensyste
 - **Üben** mit Zufallsaufgaben: Lage erreichen, Matrix erzeugen, Punkt umrechnen, Matrix erkennen (oder gemischt), in drei Stufen (eine Achse; zwei Achsen mit 90°-Schritten; beliebige Winkel). Jede Aufgabe hat eine Nummer (Seed) und steht im Link (`q=Typ,Stufe,Seed`), lässt sich also genau wiederholen. Anzeige von Versuchen, Fehlern, Zeit und Serie; drei gestufte Tipps; nach dem Lösen eine Musterlösung mit Rechenweg. Geprüft wird über die Matrix: Jede Reihenfolge und jeder Winkelsatz mit derselben Matrix zählt.
 - **Export** der Matrix als NumPy, MATLAB, LaTeX oder Text und **Link** zur aktuellen Einstellung
 
+**Anwendungsszenarien** (Auswahl „Szenario“; die Drehmathematik bleibt dieselbe, Translation und 4×4-Matrizen nur dort, wo sie gebraucht werden)
+- **Flugzeug:** Gier ψ, Nick θ, Roll φ als z-y-x intrinsisch (fest). Achsenlage umschaltbar zwischen Standard (x vorn, y links, z oben) und Luftfahrt-Norm DIN 9300 / ISO 1151 (x vorn, y rechts, z unten), mit Hinweis auf die Unterschiede.
+- **Roboterarm:** drei Drehgelenke, editierbare DH-Tabelle (θ, d, a, α) in klassischer Konvention A_i = Rot_z(θ)·Trans_z(d)·Trans_x(a)·Rot_x(α), homogene 4×4-Matrizen je Gelenk, Gesamttransformation T_03, Endeffektor-Position und -Orientierung; Export von T_03.
+- **Kamera:** Lochkamera in OpenCV-Konvention (x rechts, y unten, z Blickrichtung; Bild u rechts, v unten). Welt-, Kamera- und Bildkoordinaten, p_C = R_WCᵀ·(p_W − t), Projektion u = f·x/z + c_x, v = f·y/z + c_y, extrinsische 4×4-Matrix und Kamerabild.
+- **Smartphone/IMU:** Lage live über die DeviceOrientation-API (W3C: R = R_z(α)·R_x(β)·R_y(γ), z-x-y intrinsisch), Erlaubnisabfrage auf iOS, nur über HTTPS; ohne Sensor eine Simulation. Matrix und 3D-Bild in Echtzeit.
+- Lektionen und Übungen laufen in der Standardansicht; wer eine startet, kehrt automatisch dorthin zurück.
+
 ## Konventionen
 
 - Rechtssystem, z-Achse zeigt nach oben, Drehsinn nach der Rechte-Hand-Regel
@@ -39,6 +46,7 @@ Interaktives Lernwerkzeug im Browser, das Rotationsmatrizen und Koordinatensyste
 - Extrinsisch: R = R₃ · R₂ · R₁, intrinsisch: R = R₁ · R₂ · R₃
 - Aktiv: p_A = R · p_B, passiv: p_B = Rᵀ · p_A
 - Kette: R_AC = R_AB · R_BC, die Winkel φ₁..₃ von C sind relativ zu B gemessen
+- Szenarien benennen ihre eigenen Konventionen im Panel (Luftfahrt-Achsen, DH klassisch, OpenCV, W3C DeviceOrientation)
 
 ## Entwicklung
 
@@ -68,9 +76,13 @@ src/math/           reine Mathematik, ohne DOM und ohne three.js
   frames.js           Einstellungen -> alle Matrizen und Punktkoordinaten
   random.js           Zufall mit Seed (reproduzierbar)
   quiz.js             Übungsaufgaben erzeugen und prüfen
+  homogeneous.js      homogene 4×4-Transformationen
+  dh.js               Denavit-Hartenberg (klassisch), Vorwärtskinematik
+  camera.js           Lochkamera: Welt -> Kamera -> Bild
+  imu.js              DeviceOrientation-Matrix, Simulation
   selftest.js         Selbsttest, der im Panel angezeigt wird
 src/render/scene.js three.js-Szene: zeichnet nur, setzt die Matrizen aus src/math direkt
-src/ui/             Panel und Steuerung (Zustand, Anzeige, Matrix-Editor, Export, Permalink, Übungsmodus)
+src/ui/             Panel und Steuerung (Zustand, Anzeige, Matrix-Editor, Export, Permalink, Übungsmodus, Szenarien)
 src/lessons/        Lektionssystem (engine.js), Lektionen (catalog.js, gimbalLock.js), Fortschritt (progress.js)
 src/i18n/           Zweisprachigkeit: de.json, en.json und t() zum Nachschlagen
 test/               Vitest-Tests für src/math und den Permalink
