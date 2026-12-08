@@ -10,6 +10,7 @@ Interaktives Lernwerkzeug im Browser, das Rotationsmatrizen und Koordinatensyste
 ## Funktionen
 
 **Grundlagen**
+- Zweisprachig (Deutsch/Englisch) mit Umschalter im Kopf; Wahl wird im Link und im Browser gespeichert, beim ersten Besuch gilt die Browsersprache
 - Drei Winkel per Regler und Zahlenfeld, Grad oder Radiant
 - Acht Euler-Drehreihenfolgen (XYZ, ZYX, ZYZ u. a.)
 - Umschalter extrinsisch/intrinsisch und aktiv/passiv
@@ -64,9 +65,15 @@ src/math/           reine Mathematik, ohne DOM und ohne three.js
 src/render/scene.js three.js-Szene: zeichnet nur, setzt die Matrizen aus src/math direkt
 src/ui/             Panel und Steuerung (Zustand, Anzeige, Matrix-Editor, Export, Permalink)
 src/lessons/        Lektionen (derzeit: Gimbal Lock)
-src/i18n/           Sprachdateien (folgt in Phase 2)
+src/i18n/           Zweisprachigkeit: de.json, en.json und t() zum Nachschlagen
 test/               Vitest-Tests für src/math und den Permalink
 ```
+
+### Texte und Übersetzungen
+
+Kein sichtbarer Text steht im Code oder in `index.html`. Statische Elemente tragen `data-i18n="schluessel"` (Text), `data-i18n-html`, `data-i18n-title` oder `data-i18n-aria`; im JavaScript holt `t("bereich.schluessel", { platzhalter })` den Text. Neue Texte kommen immer in **beide** Dateien `src/i18n/de.json` und `src/i18n/en.json`. `test/i18n.test.js` prüft, dass beide Dateien dieselben Schlüssel, Platzhalter und HTML-Tags haben, dass jeder benutzte Schlüssel existiert und dass weder `index.html` noch der UI-Code Fließtext enthält.
+
+Sprachwahl: Link-Parameter `l=de|en` vor gespeicherter Wahl (localStorage) vor Browsersprache; ist diese weder Deutsch noch Englisch, gilt Englisch.
 
 Regeln: Die gesamte Matrizenrechnung liegt in `src/math` und hat Tests; three.js wird nur zum Zeichnen benutzt, nicht für Rotationsberechnungen. Das Format des Permalinks bleibt kompatibel, ältere Links müssen weiter funktionieren (siehe `test/permalink.test.js`).
 
