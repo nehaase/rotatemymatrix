@@ -152,50 +152,240 @@
   "scene": {
     "noWebgl": "Die 3D-Ansicht konnte nicht gestartet werden (WebGL nicht verfügbar)."
   },
-  "lesson": {
-    "title": "Lektion: Gimbal Lock",
-    "intro": "Fünf kurze Schritte mit Kardanringen: warum bei einer bestimmten Stellung zwei Regler dasselbe tun und eine Drehrichtung verloren geht.",
-    "start": "Lektion starten",
-    "stepOf": "Schritt {n} von {total}",
-    "prev": "Zurück",
-    "next": "Weiter",
-    "end": "Lektion beenden",
-    "s1": {
-      "title": "Drei Ringe, drei Achsen",
-      "body": "<p>Ein Kardanrahmen hält den Körper in drei ineinander gelagerten Ringen. Jeder Regler dreht einen Ring: der äußere um eine feste Achse, die inneren um Achsen, die von den äußeren Ringen mitgenommen werden. Das ist genau die intrinsische Drehfolge.</p><p>Verstelle θ<sub>1</sub>, θ<sub>2</sub> und θ<sub>3</sub> nacheinander. Die drei farbigen Linien durch den Ursprung zeigen, um welche Achse der jeweilige Regler gerade dreht.</p>"
+  "lessons": {
+    "ui": {
+      "heading": "Lektionen",
+      "intro": "Kurze, geführte Lektionen mit Aufgaben direkt am Modell. Jeder Schritt prüft automatisch, ob das Ziel erreicht ist.",
+      "count": "{done} von {total} Lektionen erledigt",
+      "start": "Starten",
+      "again": "Wiederholen",
+      "stateDone": "erledigt",
+      "stateNew": "neu",
+      "statePart": "Schritt {best} von {total}",
+      "tolerance": "Toleranz für Lageaufgaben",
+      "reset": "Fortschritt zurücksetzen",
+      "resetConfirm": "Den gesamten Lernfortschritt löschen? Das lässt sich nicht rückgängig machen.",
+      "resetYes": "Ja, löschen",
+      "resetNo": "Abbrechen",
+      "finished": "Lektion „{title}“ abgeschlossen. Gut gemacht!",
+      "stepOf": "{lesson} · Schritt {n} von {total}",
+      "targetNote": "Halbtransparent im 3D-Bild: die Ziellage.",
+      "met": "Ziel erreicht.",
+      "metBefore": "Ziel war schon erreicht, du kannst weitergehen.",
+      "notMet": "Ziel noch nicht erreicht.",
+      "deviation": "Drehwinkel zwischen aktueller Lage und Ziellage: {deg}° (Toleranz {tol}°)",
+      "actionGoal": "Probiere die Aktion oben aus.",
+      "hint": "Tipp",
+      "solve": "Lösung zeigen",
+      "solved": "Die Lösung wurde eingesetzt. Vergleiche Matrix und 3D-Bild.",
+      "prev": "Zurück",
+      "next": "Weiter",
+      "finish": "Abschließen",
+      "overview": "Zur Übersicht"
     },
-    "s2": {
-      "title": "Mittleren Ring kippen",
-      "body": "<p>Ziehe θ<sub>2</sub> langsam auf {deg}° und beobachte die Beweglichkeit unten. Sie misst, wie unabhängig die drei Drehachsen sind: 100 % heißt, sie stehen senkrecht aufeinander, 0 % heißt, sie liegen in einer Ebene.</p>",
-      "act": "θ₂ auf {deg}° fahren"
+    "oneAxis": {
+      "title": "Eine Achse",
+      "summary": "Eine Elementardrehung: Drehsinn, Rechte-Hand-Regel und was fest bleibt.",
+      "s1": {
+        "title": "Drehen um z",
+        "text": "<p>Am Anfang liegt B genau auf A, die Matrix ist die Einheitsmatrix. Drehe mit θ<sub>3</sub> um die z-Achse, bis das Objekt die Ziellage erreicht. Achte darauf, wohin x′ wandert.</p>",
+        "hint": "Positive Winkel drehen gegen den Uhrzeigersinn, wenn die Achse auf dich zeigt (Rechte-Hand-Regel). Die Ziellage liegt bei θ<sub>3</sub> = 90°."
+      },
+      "s2": {
+        "title": "Negativer Drehsinn",
+        "text": "<p>Die neue Ziellage ist von oben gesehen im Uhrzeigersinn gedreht. Bringe das Objekt dorthin.</p>",
+        "hint": "Im Uhrzeigersinn, von oben (von +z) gesehen, heißt: negativer Winkel. Probiere θ<sub>3</sub> = −60°."
+      },
+      "s3": {
+        "title": "Drehen um x",
+        "text": "<p>Jetzt eine Drehung um die x-Achse. In der Ziellage zeigt y′ nach oben. Welcher Regler gehört zu x?</p>",
+        "hint": "θ<sub>1</sub> dreht um x. Daumen entlang +x, die Finger krümmen sich von y nach z: θ<sub>1</sub> = 90°."
+      },
+      "s4": {
+        "title": "Was fest bleibt",
+        "text": "<p>Bei einer Drehung um eine Achse bleibt diese Achse fest: In R<sub>x</sub>(θ) ist die erste Spalte immer (1, 0, 0). Stelle θ<sub>1</sub> auf mindestens 30° (Betrag), die anderen Winkel auf 0, und schau dir die erste Spalte der Gesamtmatrix an.</p>",
+        "hint": "θ<sub>2</sub> und θ<sub>3</sub> müssen 0 sein, sonst ist es keine reine Drehung um x."
+      }
     },
-    "s3": {
-      "title": "Zwei Regler, eine Achse",
-      "body": "<p>θ<sub>2</sub> steht bei {deg}°. Die Drehachsen von θ<sub>1</sub> und θ<sub>3</sub> liegen jetzt aufeinander, beide Regler sind markiert. Sie drehen den Körper um dieselbe Achse, deshalb zählt nur ihre Summe oder Differenz: Einer der beiden hat keine eigene Wirkung mehr.</p>",
-      "act": "θ₁ um 30° ändern, θ₃ ausgleichen"
+    "readMatrix": {
+      "title": "Matrix lesen",
+      "summary": "Die Spalten von R sind die Achsen des gedrehten Systems.",
+      "s1": {
+        "title": "Spalten sind Achsen",
+        "text": "<p>Schau dir unten die Gesamtmatrix R an. Ihre Spalten sind farbig: rot = x′, grün = y′, blau = z′. Jede Spalte gibt an, wohin die jeweilige Achse von B zeigt, in Koordinaten von A.</p><p>Hier ist R = R<sub>z</sub>(90°). Die erste Spalte ist (0, 1, 0), x′ zeigt also entlang y. Vergleiche mit dem roten Pfeil im 3D-Bild.</p>"
+      },
+      "s2": {
+        "title": "x′ nach oben",
+        "text": "<p>Stelle die Winkel so ein, dass x′ senkrecht nach oben zeigt. Dann muss die erste Spalte von R gleich (0, 0, 1) sein.</p>",
+        "progress": "Winkel zwischen x′ und der z-Achse: {deg}°",
+        "hint": "Eine Drehung um y kippt x nach oben oder unten. Auf das Vorzeichen kommt es an: Probiere θ<sub>2</sub> = −90°."
+      },
+      "s3": {
+        "title": "Lage aus einer Matrix",
+        "text": "<p>Bringe das Objekt in die Lage mit dieser Matrix:</p><div class=\"eq\">{mat}</div><p>Lies zuerst die Spalten ab: Wohin zeigen x′, y′ und z′?</p>",
+        "hint": "x′ = (0, 1, 0) zeigt entlang y, y′ = (0, 0, 1) nach oben. Erst 90° um x, dann 90° um z: θ<sub>1</sub> = 90°, θ<sub>3</sub> = 90° (x-y-z, extrinsisch)."
+      },
+      "s4": {
+        "title": "Zeilen lesen",
+        "text": "<p>Weil Rᵀ = R⁻¹ gilt, kann man auch die Zeilen lesen: Die Zeilen von R sind die Achsen x, y, z von A in Koordinaten von B. Prüfe es an der Matrix unten: Die erste Zeile zeigt, wo die x-Achse aus Sicht von B liegt.</p>"
+      }
     },
-    "s4": {
-      "title": "Welche Drehung fehlt?",
-      "body": "<p>Alle drei Drehachsen liegen jetzt in einer Ebene. Um die Achse senkrecht dazu (violette Linie) kann aus dieser Stellung kein Regler drehen. Die Drehung selbst ist trotzdem möglich, nur müssen die Winkel dafür springen.</p>",
-      "act": "5° um die fehlende Achse drehen"
+    "noncomm": {
+      "title": "Nichtkommutativität",
+      "summary": "Die Reihenfolge zählt: R₁·R₂ ≠ R₂·R₁.",
+      "s1": {
+        "title": "Erst x, dann z",
+        "text": "<p>Die Reihenfolge ist x-y-z, extrinsisch: zuerst um x, dann um y, dann um z, jeweils um die festen Achsen. Bringe das Objekt in die Ziellage: 90° um x, danach 90° um z.</p>",
+        "hint": "θ<sub>1</sub> = 90° (x) und θ<sub>3</sub> = 90° (z), θ<sub>2</sub> = 0."
+      },
+      "s2": {
+        "title": "Reihenfolge umkehren",
+        "text": "<p>Kehre jetzt die Reihenfolge um. Jede Achse behält ihren Winkel, gedreht wird also zuerst um z und dann um x. Vergleiche die neue Lage mit der vorherigen Matrix weiter unten.</p>",
+        "act": "Reihenfolge umkehren",
+        "hint": "Ein Klick auf „Reihenfolge umkehren“ genügt, hier oder oben bei den Einstellungen."
+      },
+      "s3": {
+        "title": "Zurück zur ersten Lage",
+        "text": "<p>Bleib bei der Reihenfolge z-y-x und bringe das Objekt wieder in die erste Lage. Dafür brauchst du andere Winkel.</p>",
+        "hint": "Die Rückrechnung zeigt nur Winkel für die aktuelle Matrix. Trage stattdessen die Zielmatrix unter „Matrix selbst eingeben“ ein (Zeilen: 0 0 1 / 1 0 0 / 0 1 0) und klicke „Als Winkel übernehmen“: Das Tool rechnet sie in Winkel der Reihenfolge z-y-x um. Eine Lösung ist θ = (0°, 90°, 90°)."
+      },
+      "s4": {
+        "title": "Merke",
+        "text": "<p>Drehungen um verschiedene Achsen sind nicht vertauschbar: R<sub>z</sub>·R<sub>x</sub> ≠ R<sub>x</sub>·R<sub>z</sub>. Nur Drehungen um dieselbe Achse dürfen in beliebiger Reihenfolge stehen, ihre Winkel addieren sich.</p>"
+      }
     },
-    "s5": {
-      "title": "Auswege",
-      "body": "<p>Gimbal Lock ist eine Eigenschaft der Winkelbeschreibung, nicht der Drehung: Die Matrix bleibt eine ganz normale Rotation mit det = 1. Auswege sind eine andere Drehreihenfolge, deren Lock an anderer Stelle liegt, oder Darstellungen ohne solche Stellen wie Quaternionen und Achse-Winkel. Mechanische Kardanrahmen bekommen dafür manchmal einen vierten Ring.</p>",
-      "act": "Gleiche Lage in anderer Reihenfolge"
+    "activePassive": {
+      "title": "Aktiv und passiv",
+      "summary": "Den Körper drehen oder das Koordinatensystem drehen: R oder Rᵀ.",
+      "s1": {
+        "title": "Aktiv: der Punkt dreht mit",
+        "text": "<p>Aktiv ist p ein Punkt am Körper mit festen Koordinaten in B: p<sub>B</sub> = (1, 0, 0). Drehe den Körper so, dass der Punkt in A bei (0, 1, 0) liegt. Die Rechnung steht unten unter „Koordinatentransformation“.</p>",
+        "hint": "p<sub>A</sub> = R · p<sub>B</sub>. Eine Drehung um z um 90° bringt x nach y."
+      },
+      "s2": {
+        "title": "Passiv: das System dreht sich",
+        "text": "<p>Schalte oben bei „Art“ auf „passiv“. Jetzt ist p ein fester Punkt im Raum mit Koordinaten in A. Der Körper bleibt stehen, nur das System B dreht sich.</p>",
+        "hint": "Der Schalter „Art“ steht bei den Einstellungen."
+      },
+      "s3": {
+        "title": "Koordinaten im gedrehten System",
+        "text": "<p>Der feste Punkt p<sub>A</sub> = (1, 0, 0) soll im gedrehten System B die Koordinaten p<sub>B</sub> = (0, 1, 0) haben. Stelle θ<sub>3</sub> passend ein.</p>",
+        "hint": "Passiv gilt p<sub>B</sub> = Rᵀ · p<sub>A</sub>: Für die Koordinaten wirkt die Gegendrehung. Probiere θ<sub>3</sub> = −90°."
+      },
+      "s4": {
+        "title": "Merke",
+        "text": "<p>Aktiv: p<sub>A</sub> = R · p<sub>B</sub>. Passiv: p<sub>B</sub> = Rᵀ · p<sub>A</sub>. Dieselbe Matrix beschreibt beides, sie wird nur in die andere Richtung angewendet. Rᵀ = R⁻¹ ist die Gegendrehung.</p>"
+      }
     },
-    "mobility": "Beweglichkeit",
-    "angle13": "Die Achsen von θ<sub>1</sub> und θ<sub>3</sub> schließen {deg}° ein.",
-    "angle13Lock": " Sie liegen auf einer Geraden: Gimbal Lock.",
-    "done": "Geschafft: θ₂ steht im Lock. Weiter zum nächsten Schritt.",
-    "toGo": "Noch {deg}° bis zum Lock.",
-    "relock": "θ₂ wieder auf {deg}° setzen",
-    "msgTrade": "θ<sub>1</sub> wurde um 30° erhöht, θ<sub>3</sub> um 30° {dir}. Größte Abweichung der Matrix: {dev}. Die Lage ist identisch, obwohl sich zwei Regler bewegt haben, weil hier {what} zählt.",
-    "dirDown": "verringert",
-    "dirUp": "erhöht",
-    "whatSum": "nur θ₁ + θ₃",
-    "whatDiff": "nur θ₁ − θ₃",
-    "msgNudge": "Die Lage hat sich nur um 5° gedreht. Die Winkel springen dafür von ({before}) auf ({after}): θ<sub>1</sub> um {d1}°, θ<sub>2</sub> um {d2}°, θ<sub>3</sub> um {d3}°. Nahe am Lock werden diese Sprünge beliebig groß, deshalb sind Euler-Winkel dort für Regelungen und Animationen ungeeignet.",
-    "msgReorder": "Dieselbe Lage in der Reihenfolge {order}: θ = ({ang}). Die Matrix ist unverändert (Abweichung {dev}), aber die Beweglichkeit liegt jetzt bei {mob} %. Der Lock hängt also an der gewählten Beschreibung, nicht an der Lage."
+    "intrExtr": {
+      "title": "Intrinsisch und extrinsisch",
+      "summary": "Feste oder mitgedrehte Achsen: gleiche Zahlen, andere Lage.",
+      "s1": {
+        "title": "Extrinsisch: feste Achsen",
+        "text": "<p>Extrinsisch erfolgt jede Drehung um die festen Achsen von A. Bringe das Objekt in die Ziellage: 90° um x, dann 90° um das feste y. Mit „Zwischenstellungen“ siehst du die einzelnen Schritte.</p>",
+        "hint": "θ<sub>1</sub> = 90°, θ<sub>2</sub> = 90°, θ<sub>3</sub> = 0."
+      },
+      "s2": {
+        "title": "Intrinsisch: mitgedrehte Achsen",
+        "text": "<p>Schalte jetzt auf „intrinsisch“, ohne die Winkel zu ändern. Die zweite Drehung erfolgt dann um die bereits mitgedrehte Achse y′, und die Endlage ist eine andere.</p>",
+        "hint": "Der Schalter „Achsen“ steht bei den Einstellungen."
+      },
+      "s3": {
+        "title": "Gleiche Lage, andere Lesart",
+        "text": "<p>Bleib intrinsisch und bringe das Objekt zurück in die erste Lage. Du darfst auch die Reihenfolge ändern.</p>",
+        "hint": "Intrinsisch x-y-z mit (a, b, c) entspricht extrinsisch z-y-x mit (c, b, a), und umgekehrt. Wähle intrinsisch z-y-x mit (0°, 90°, 90°)."
+      },
+      "s4": {
+        "title": "Merke",
+        "text": "<p>Extrinsisch: R = R<sub>3</sub>·R<sub>2</sub>·R<sub>1</sub>, die erste Drehung steht rechts. Intrinsisch: R = R<sub>1</sub>·R<sub>2</sub>·R<sub>3</sub>. Dieselbe Folge rückwärts gelesen beschreibt dieselbe Drehung in der anderen Lesart.</p>"
+      }
+    },
+    "pointTransform": {
+      "title": "Punkt umrechnen",
+      "summary": "Koordinaten eines Punktes zwischen A und B umrechnen.",
+      "s1": {
+        "title": "Punkt in B vorgeben",
+        "text": "<p>B ist um 90° um z gedreht. Der Punkt hat in B die Koordinaten p<sub>B</sub>, in A gilt p<sub>A</sub> = R · p<sub>B</sub>. Ändere p<sub>B</sub> (Felder „Punkt“ oben) so, dass p<sub>A</sub> = (0, 2, 0) wird. Die Winkel bleiben.</p>",
+        "hint": "Die erste Spalte von R ist x′ = (0, 1, 0). Zweimal x′ ergibt (0, 2, 0), also p<sub>B</sub> = (2, 0, 0)."
+      },
+      "s2": {
+        "title": "Anteile entlang der Achsen",
+        "text": "<p>p<sub>A</sub> = x·x′ + y·y′ + z·z′: Die Koordinaten in B sagen, wie weit man entlang der gedrehten Achsen geht. Wähle p<sub>B</sub> so, dass p<sub>A</sub> = (−1, 0, 1) wird.</p>",
+        "hint": "Hier ist y′ = (−1, 0, 0) und z′ = (0, 0, 1). Also p<sub>B</sub> = (0, 1, 1)."
+      },
+      "s3": {
+        "title": "Die Drehung anpassen",
+        "text": "<p>Jetzt bleibt p<sub>B</sub> = (0, 1, 0) fest. Ändere die Winkel so, dass der Punkt in A bei (0, 0, 1) liegt.</p>",
+        "hint": "Gesucht ist eine Drehung, die y′ nach oben bringt: 90° um x."
+      },
+      "s4": {
+        "title": "Rückwärts",
+        "text": "<p>Von A zurück nach B rechnet man mit der Transponierten: p<sub>B</sub> = Rᵀ · p<sub>A</sub>. Das geht so einfach, weil R orthogonal ist; eine Inverse muss nicht berechnet werden.</p>"
+      }
+    },
+    "chain": {
+      "title": "Kette A→B→C",
+      "summary": "Drehungen verketten: R_AC = R_AB · R_BC.",
+      "s1": {
+        "title": "B gegenüber A",
+        "text": "<p>Es gibt jetzt zwei Winkelsätze: θ für B relativ zu A und φ für C relativ zu B. Drehe zuerst B um 90° um z (Regler θ<sub>1</sub>). C hängt an B und dreht mit.</p>",
+        "hint": "θ<sub>1</sub> = 90°, alle φ = 0."
+      },
+      "s2": {
+        "title": "C relativ zu B",
+        "text": "<p>Drehe jetzt C relativ zu B um 90° um y (Regler φ<sub>2</sub>). Gedreht wird um die y-Achse von B (y′), nicht um die feste y-Achse von A.</p>",
+        "hint": "φ<sub>2</sub> = 90°. Weil B schon um z gedreht ist, zeigt y′ entlang −x."
+      },
+      "s3": {
+        "title": "Ziel über die Kette",
+        "text": "<p>Bringe C in die Ziellage, ohne B zu verändern. Welche Drehung R<sub>BC</sub> fehlt noch?</p>",
+        "hint": "R<sub>BC</sub> = R<sub>AB</sub>ᵀ · R<sub>AC</sub>. Hier ist das eine Drehung um 90° um x: φ<sub>3</sub> = 90°."
+      },
+      "s4": {
+        "title": "Merke",
+        "text": "<p>Die Matrizen werden von links nach rechts verkettet: R<sub>AC</sub> = R<sub>AB</sub> · R<sub>BC</sub>. Ein Punkt in C wird erst mit R<sub>BC</sub> nach B und dann mit R<sub>AB</sub> nach A umgerechnet. Die Matrix, die näher an A liegt, steht links.</p>"
+      }
+    },
+    "gimbal": {
+      "title": "Gimbal Lock",
+      "summary": "Warum bei einer Stellung zwei Regler dasselbe tun und eine Drehrichtung verloren geht.",
+      "s1": {
+        "title": "Drei Ringe, drei Achsen",
+        "text": "<p>Ein Kardanrahmen hält den Körper in drei ineinander gelagerten Ringen. Jeder Regler dreht einen Ring: der äußere um eine feste Achse, die inneren um Achsen, die von den äußeren Ringen mitgenommen werden. Das ist genau die intrinsische Drehfolge.</p><p>Verstelle θ<sub>1</sub>, θ<sub>2</sub> und θ<sub>3</sub> nacheinander. Die drei farbigen Linien durch den Ursprung zeigen, um welche Achse der jeweilige Regler gerade dreht.</p>"
+      },
+      "s2": {
+        "title": "Mittleren Ring kippen",
+        "text": "<p>Ziehe θ<sub>2</sub> langsam auf {deg}° und beobachte die Beweglichkeit unten. Sie misst, wie unabhängig die drei Drehachsen sind: 100 % heißt, sie stehen senkrecht aufeinander, 0 % heißt, sie liegen in einer Ebene.</p>",
+        "act": "θ₂ auf {deg}° fahren",
+        "hint": "Nutze den Button „θ₂ auf {deg}° fahren“ oder ziehe den Regler θ<sub>2</sub> bis {deg}°.",
+        "progress": "Noch {deg}° bis zum Lock."
+      },
+      "s3": {
+        "title": "Zwei Regler, eine Achse",
+        "text": "<p>θ<sub>2</sub> steht bei {deg}°. Die Drehachsen von θ<sub>1</sub> und θ<sub>3</sub> liegen jetzt aufeinander, beide Regler sind markiert. Sie drehen den Körper um dieselbe Achse, deshalb zählt nur ihre Summe oder Differenz: Einer der beiden hat keine eigene Wirkung mehr.</p>",
+        "act": "θ₁ um 30° ändern, θ₃ ausgleichen"
+      },
+      "s4": {
+        "title": "Welche Drehung fehlt?",
+        "text": "<p>Alle drei Drehachsen liegen jetzt in einer Ebene. Um die Achse senkrecht dazu (violette Linie) kann aus dieser Stellung kein Regler drehen. Die Drehung selbst ist trotzdem möglich, nur müssen die Winkel dafür springen.</p>",
+        "act": "5° um die fehlende Achse drehen"
+      },
+      "s5": {
+        "title": "Auswege",
+        "text": "<p>Gimbal Lock ist eine Eigenschaft der Winkelbeschreibung, nicht der Drehung: Die Matrix bleibt eine ganz normale Rotation mit det = 1. Auswege sind eine andere Drehreihenfolge, deren Lock an anderer Stelle liegt, oder Darstellungen ohne solche Stellen wie Quaternionen und Achse-Winkel. Mechanische Kardanrahmen bekommen dafür manchmal einen vierten Ring.</p>",
+        "act": "Gleiche Lage in anderer Reihenfolge"
+      },
+      "mobility": "Beweglichkeit",
+      "angle13": "Die Achsen von θ<sub>1</sub> und θ<sub>3</sub> schließen {deg}° ein.",
+      "angle13Lock": " Sie liegen auf einer Geraden: Gimbal Lock.",
+      "relock": "θ₂ wieder auf {deg}° setzen",
+      "msgTrade": "θ<sub>1</sub> wurde um 30° erhöht, θ<sub>3</sub> um 30° {dir}. Größte Abweichung der Matrix: {dev}. Die Lage ist identisch, obwohl sich zwei Regler bewegt haben, weil hier {what} zählt.",
+      "dirDown": "verringert",
+      "dirUp": "erhöht",
+      "whatSum": "nur θ₁ + θ₃",
+      "whatDiff": "nur θ₁ − θ₃",
+      "msgNudge": "Die Lage hat sich nur um 5° gedreht. Die Winkel springen dafür von ({before}) auf ({after}): θ<sub>1</sub> um {d1}°, θ<sub>2</sub> um {d2}°, θ<sub>3</sub> um {d3}°. Nahe am Lock werden diese Sprünge beliebig groß, deshalb sind Euler-Winkel dort für Regelungen und Animationen ungeeignet.",
+      "msgReorder": "Dieselbe Lage in der Reihenfolge {order}: θ = ({ang}). Die Matrix ist unverändert (Abweichung {dev}), aber die Beweglichkeit liegt jetzt bei {mob} %. Der Lock hängt also an der gewählten Beschreibung, nicht an der Lage."
+    }
   }
 }

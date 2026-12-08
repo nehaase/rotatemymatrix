@@ -61,3 +61,20 @@ details p,details li{color:var(--mute);margin:6px 0}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .seg.lang button{padding:3px 9px;font-size:12px;font-weight:600;letter-spacing:.04em}
+/* Lektionen */
+.llist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.llist li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--line);border-radius:10px}
+.linfo{min-width:0}
+.lsum{color:var(--mute);font-size:13px}
+.lbadge{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-left:4px;white-space:nowrap}
+.lbadge.done{color:var(--ok);border-color:var(--ok)}
+.lbadge.part{color:var(--accent);border-color:var(--accent)}
+.lcount{color:var(--mute);margin:10px 0 0}
+.ltitle{font-size:15px;margin:0 0 4px}
+.lgoal{margin:10px 0 0;font-weight:600;color:var(--mute)}
+.lgoal:empty{display:none}
+.lgoal.good{color:var(--ok)}
+#ltol{width:80px}
+.ltitle:focus,.lcount:focus{outline:none}
+.ltitle:focus-visible,.lcount:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:480px){.llist li{flex-direction:column;align-items:flex-start}}

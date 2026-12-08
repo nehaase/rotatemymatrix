@@ -82,7 +82,7 @@ describe("Sprachdateien", () => {
     expect(EN["settings.extrinsic"]).toBe("extrinsic");
     expect(EN["angles.rings"]).toBe("Gimbal rings");
     expect(EN["angles.preGimbal"]).toBe("Gimbal Lock");
-    expect(EN["lesson.title"]).toContain("Gimbal Lock");
+    expect(EN["lessons.gimbal.title"]).toBe("Gimbal Lock");
   });
 });
 
@@ -91,9 +91,9 @@ describe("Übersetzungsfunktion", () => {
   it("liest verschachtelte Schlüssel und ersetzt Platzhalter", () => {
     expect(lookup(de, "settings.active")).toBe("aktiv");
     expect(format("a {x} b {y}", { x: 1 })).toBe("a 1 b {y}");
-    expect(t("lesson.stepOf", { n: 2, total: 5 })).toBe("Schritt 2 von 5");
+    expect(t("lessons.ui.count", { done: 2, total: 8 })).toBe("2 von 8 Lektionen erledigt");
     setLang("en");
-    expect(t("lesson.stepOf", { n: 2, total: 5 })).toBe("Step 2 of 5");
+    expect(t("lessons.ui.count", { done: 2, total: 8 })).toBe("2 of 8 lessons completed");
   });
   it("unbekannte Sprache wird ignoriert, unbekannter Schlüssel liefert den Schlüssel", () => {
     expect(setLang("fr")).toBe("de");

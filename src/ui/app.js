@@ -1,11 +1,13 @@
 /* Steuerung: Zustand -> Rechnung -> Anzeige. Verdrahtet Panel, Szene und Lektion. */
-import { mul, mv, tr } from "../math/matrix.js";
 import { compose, orthonormalize } from "../math/rotation.js";
+import { computeFrames } from "../math/frames.js";
 import { ORDERS, eulerSolutions, pickNearest, gimbalSeq, isLock, reverseOrder } from "../math/euler.js";
 import { initScene, drawScene, sceneReady } from "../render/scene.js";
-import { lesson, createGimbalLesson } from "../lessons/gimbalLock.js";
+import { createLessonEngine } from "../lessons/engine.js";
+import { LESSONS } from "../lessons/catalog.js";
 import { state, rt, md, $ } from "./state.js";
 import { angTxt, orderLabel } from "./format.js";
+import { prefersReducedMotion } from "./motion.js";
 import { drawMath, drawEuler } from "./mathView.js";
 import { buildEditor, relabelEditor, readDraft, writeDraft, validateDraft, syncEditor } from "./editor.js";
 import { exportText, copyText } from "./export.js";
@@ -28,20 +30,11 @@ function drawExport(Rt) {
 }
 
 export function update() {
-  const k = rt.kA, chain = state.chain;
-  const c = compose(state.order, state.ang.map(a => a * k), state.extr);
-  const c2 = chain ? compose(state.order, state.ang2.map(a => a * k), state.extr) : null;
-  const Rt = chain ? mul(c.R, c2.R) : c.R, p = state.p;
-  let pA, pB, pC = null;
-  if (state.active) {
-    if (chain) { pC = p.slice(); pB = mv(c2.R, pC); pA = mv(c.R, pB); } else { pB = p.slice(); pA = mv(c.R, pB); }
-  } else {
-    pA = p.slice(); pB = mv(tr(c.R), pA); if (chain) pC = mv(tr(c2.R), pB);
-  }
-  const pL = chain ? pC : pB;
+  const chain = state.chain, fr = computeFrames(state, rt.kA);
+  const { c, c2, Rt, pA, pB, pC, pL } = fr;
   drawMath(c, c2, Rt, pA, pB, pC); lastSols = drawEuler(Rt); syncEditor(c.R); drawExport(Rt);
-  if (sceneReady()) drawScene(c, c2, Rt, pA, pL, state, rt.kA, lesson.step);
-  gimbal.drawLive();
+  if (sceneReady()) drawScene(c, c2, Rt, pA, pL, state, rt.kA, lessons.sceneOptions());
+  lessons.onUpdate(fr);
   // Im Gimbal Lock die beiden Regler markieren, die auf dieselbe Achse wirken
   const lockNow = isLock(state.order, state.ang);
   document.querySelectorAll("#angles .arow").forEach((r, i) => { r.classList.toggle("linked", lockNow && i !== 1); r.title = lockNow && i !== 1 ? t("angles.linkedTitle") : ""; });
@@ -82,14 +75,26 @@ function buildGroup(box, key, g, sym) {
 }
 export function buildRows() { buildGroup($("#angles"), "ang", 0, "θ"); buildGroup($("#angles2"), "ang2", 1, "φ"); syncRows(); }
 export function stopAnim() { rt.anim = null; rt.kA = 1; if (rt.tiltRAF) { cancelAnimationFrame(rt.tiltRAF); rt.tiltRAF = 0; } }
+/** Drehung abspielen. Bei „reduzierte Bewegung“ in fünf Stufen statt fließend. */
 function play() {
-  const t0 = performance.now(); rt.anim = true;
-  (function step(t) { if (!rt.anim) return; const k = Math.min(1, (t - t0) / 2500); rt.kA = k < 1 ? k * k * (3 - 2 * k) : 1; update(); if (k < 1) requestAnimationFrame(step); else rt.anim = null; })(t0);
+  const t0 = performance.now(), token = {}; rt.anim = token;
+  if (prefersReducedMotion()) {
+    const stages = [0, .25, .5, .75, 1];
+    stages.forEach((k, i) => setTimeout(() => { if (rt.anim !== token) return; rt.kA = k; update(); if (k === 1) rt.anim = null; }, i * 600));
+    return;
+  }
+  (function step(t) { if (rt.anim !== token) return; const k = Math.min(1, (t - t0) / 2500); rt.kA = k < 1 ? k * k * (3 - 2 * k) : 1; update(); if (k < 1) requestAnimationFrame(step); else rt.anim = null; })(t0);
 }
 function syncPoint() { document.querySelectorAll("[data-p]").forEach(el => (el.value = state.p[+el.dataset.p])); }
 export function setAll(o) { Object.assign(state, o); state.prev = null; md.dirty = false; stopAnim(); setOrderSelect(state.order); buildRows(); syncPoint(); update(); }
+/** Reihenfolge umkehren, jede Achse behält ihren Winkel; die alte Matrix bleibt zum Vergleich sichtbar. */
+export function swapOrder() {
+  state.prev = compose(state.order, state.ang, state.extr).R; stopAnim(); md.dirty = false;
+  state.order = reverseOrder(state.order); state.ang.reverse(); state.ang2.reverse();
+  setOrderSelect(state.order); buildRows(); update();
+}
 
-const gimbal = createGimbalLesson({ update, syncRows, buildRows, stopAnim, setAll, setOrderSelect });
+const lessons = createLessonEngine({ update, syncRows, buildRows, stopAnim, setAll, setOrderSelect, swapOrder }, LESSONS);
 
 const PRE = {
   z90: { order: "XYZ", ang: [0, 0, 90], p: [1, 0, 0], last: 2, lastG: 0, chain: false, extr: true },
@@ -109,7 +114,7 @@ function applyLang(l, persist) {
   document.querySelectorAll("#langSeg button").forEach(b => { b.textContent = b.dataset.lang.toUpperCase(); b.title = b.dataset.lang === "de" ? t("lang.de") : t("lang.en"); });
   relabelEditor();
   buildRows();
-  gimbal.render();
+  lessons.render();
 }
 
 export function init() {
@@ -132,11 +137,7 @@ export function init() {
   document.querySelectorAll("[data-pre]").forEach(b => b.addEventListener("click", () => setAll(JSON.parse(JSON.stringify(PRE[b.dataset.pre])))));
   $("#reset").addEventListener("click", () => setAll({ order: "XYZ", ang: [0, 0, 0], ang2: [25, 35, 0], p: [1, .5, .8], last: 0, lastG: 0, extr: true, active: true, chain: false, rings: false }));
   $("#play").addEventListener("click", () => { stopAnim(); play(); });
-  $("#swap").addEventListener("click", () => {
-    state.prev = compose(state.order, state.ang, state.extr).R; stopAnim(); md.dirty = false;
-    state.order = reverseOrder(state.order); state.ang.reverse(); state.ang2.reverse();
-    setOrderSelect(state.order); buildRows(); update();
-  });
+  $("#swap").addEventListener("click", swapOrder);
   // Rückrechnung: Lösung übernehmen (Event-Delegation, da der Bereich neu gezeichnet wird)
   $("#eulerOut").addEventListener("click", e => {
     const b = e.target.closest("button[data-sol]"); if (!b || !lastSols[+b.dataset.sol]) return;
@@ -157,7 +158,8 @@ export function init() {
   $("#expcopy").addEventListener("click", () => copyText($("#exptxt").value, $("#expcopy"), $("#exptxt")));
   $("#linkcopy").addEventListener("click", () => copyText($("#linkbox").value, $("#linkcopy"), $("#linkbox")));
   // Lektion (Event-Delegation, da die Inhalte neu gezeichnet werden)
-  $("#lessonSec").addEventListener("click", e => { const b = e.target.closest("button[data-lact]"); if (b && !b.disabled) gimbal.action(b.dataset.lact); });
+  $("#lessonSec").addEventListener("click", e => { const b = e.target.closest("button[data-lact]"); if (b && !b.disabled) lessons.handle(b); });
+  $("#lessonSec").addEventListener("change", e => { if (e.target.id === "ltol") lessons.onTolerance(e.target.value); });
   syncPoint();
   initScene($("#view"));
   update();

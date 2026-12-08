@@ -152,50 +152,240 @@
   "scene": {
     "noWebgl": "The 3D view could not be started (WebGL not available)."
   },
-  "lesson": {
-    "title": "Lesson: Gimbal Lock",
-    "intro": "Five short steps with gimbal rings: why, in one particular position, two sliders do the same thing and one direction of rotation is lost.",
-    "start": "Start lesson",
-    "stepOf": "Step {n} of {total}",
-    "prev": "Back",
-    "next": "Next",
-    "end": "End lesson",
-    "s1": {
-      "title": "Three rings, three axes",
-      "body": "<p>A gimbal holds the body in three nested rings. Each slider turns one ring: the outer one about a fixed axis, the inner ones about axes carried along by the outer rings. This is exactly the intrinsic rotation sequence.</p><p>Move θ<sub>1</sub>, θ<sub>2</sub> and θ<sub>3</sub> one after another. The three coloured lines through the origin show the axis each slider is currently rotating about.</p>"
+  "lessons": {
+    "ui": {
+      "heading": "Lessons",
+      "intro": "Short guided lessons with tasks right on the model. Each step checks automatically whether the goal has been reached.",
+      "count": "{done} of {total} lessons completed",
+      "start": "Start",
+      "again": "Repeat",
+      "stateDone": "done",
+      "stateNew": "new",
+      "statePart": "step {best} of {total}",
+      "tolerance": "Tolerance for orientation tasks",
+      "reset": "Reset progress",
+      "resetConfirm": "Delete all learning progress? This cannot be undone.",
+      "resetYes": "Yes, delete",
+      "resetNo": "Cancel",
+      "finished": "Lesson “{title}” completed. Well done!",
+      "stepOf": "{lesson} · Step {n} of {total}",
+      "targetNote": "Semi-transparent in the 3D view: the target orientation.",
+      "met": "Goal reached.",
+      "metBefore": "The goal was already reached; you can move on.",
+      "notMet": "Goal not reached yet.",
+      "deviation": "Rotation angle between current and target orientation: {deg}° (tolerance {tol}°)",
+      "actionGoal": "Try the action above.",
+      "hint": "Hint",
+      "solve": "Show solution",
+      "solved": "The solution has been applied. Compare the matrix and the 3D view.",
+      "prev": "Back",
+      "next": "Next",
+      "finish": "Finish",
+      "overview": "Back to overview"
     },
-    "s2": {
-      "title": "Tilt the middle ring",
-      "body": "<p>Slowly drag θ<sub>2</sub> to {deg}° and watch the mobility below. It measures how independent the three rotation axes are: 100 % means they are mutually perpendicular, 0 % means they lie in one plane.</p>",
-      "act": "Move θ₂ to {deg}°"
+    "oneAxis": {
+      "title": "One axis",
+      "summary": "An elementary rotation: direction, right-hand rule and what stays fixed.",
+      "s1": {
+        "title": "Rotating about z",
+        "text": "<p>At the start, B lies exactly on A and the matrix is the identity. Use θ<sub>3</sub> to rotate about the z-axis until the object reaches the target orientation. Watch where x′ goes.</p>",
+        "hint": "Positive angles rotate counter-clockwise when the axis points towards you (right-hand rule). The target is at θ<sub>3</sub> = 90°."
+      },
+      "s2": {
+        "title": "Negative direction",
+        "text": "<p>The new target is rotated clockwise as seen from above. Bring the object there.</p>",
+        "hint": "Clockwise, seen from above (from +z), means a negative angle. Try θ<sub>3</sub> = −60°."
+      },
+      "s3": {
+        "title": "Rotating about x",
+        "text": "<p>Now a rotation about the x-axis. In the target orientation y′ points up. Which slider belongs to x?</p>",
+        "hint": "θ<sub>1</sub> rotates about x. Thumb along +x, the fingers curl from y towards z: θ<sub>1</sub> = 90°."
+      },
+      "s4": {
+        "title": "What stays fixed",
+        "text": "<p>In a rotation about an axis, that axis stays fixed: in R<sub>x</sub>(θ) the first column is always (1, 0, 0). Set θ<sub>1</sub> to at least 30° (in magnitude) and the other angles to 0, then look at the first column of the combined matrix.</p>",
+        "hint": "θ<sub>2</sub> and θ<sub>3</sub> must be 0, otherwise it is not a pure rotation about x."
+      }
     },
-    "s3": {
-      "title": "Two sliders, one axis",
-      "body": "<p>θ<sub>2</sub> is at {deg}°. The rotation axes of θ<sub>1</sub> and θ<sub>3</sub> now coincide, and both sliders are highlighted. They rotate the body about the same axis, so only their sum or difference matters: one of them no longer has an effect of its own.</p>",
-      "act": "Change θ₁ by 30°, compensate with θ₃"
+    "readMatrix": {
+      "title": "Reading a matrix",
+      "summary": "The columns of R are the axes of the rotated frame.",
+      "s1": {
+        "title": "Columns are axes",
+        "text": "<p>Look at the combined matrix R below. Its columns are coloured: red = x′, green = y′, blue = z′. Each column tells where the corresponding axis of B points, in coordinates of A.</p><p>Here R = R<sub>z</sub>(90°). The first column is (0, 1, 0), so x′ points along y. Compare with the red arrow in the 3D view.</p>"
+      },
+      "s2": {
+        "title": "x′ pointing up",
+        "text": "<p>Set the angles so that x′ points straight up. Then the first column of R must be (0, 0, 1).</p>",
+        "progress": "Angle between x′ and the z-axis: {deg}°",
+        "hint": "A rotation about y tilts x up or down. The sign matters: try θ<sub>2</sub> = −90°."
+      },
+      "s3": {
+        "title": "Orientation from a matrix",
+        "text": "<p>Bring the object into the orientation given by this matrix:</p><div class=\"eq\">{mat}</div><p>Read the columns first: where do x′, y′ and z′ point?</p>",
+        "hint": "x′ = (0, 1, 0) points along y, y′ = (0, 0, 1) points up. First 90° about x, then 90° about z: θ<sub>1</sub> = 90°, θ<sub>3</sub> = 90° (x-y-z, extrinsic)."
+      },
+      "s4": {
+        "title": "Reading rows",
+        "text": "<p>Because Rᵀ = R⁻¹, you can also read the rows: the rows of R are the axes x, y, z of A in coordinates of B. Check it on the matrix below: the first row shows where the x-axis lies as seen from B.</p>"
+      }
     },
-    "s4": {
-      "title": "Which rotation is missing?",
-      "body": "<p>All three rotation axes now lie in one plane. No slider can rotate about the axis perpendicular to it (violet line) from this position. The rotation itself is still possible, but the angles have to jump to get there.</p>",
-      "act": "Rotate 5° about the missing axis"
+    "noncomm": {
+      "title": "Non-commutativity",
+      "summary": "Order matters: R₁·R₂ ≠ R₂·R₁.",
+      "s1": {
+        "title": "First x, then z",
+        "text": "<p>The order is x-y-z, extrinsic: first about x, then about y, then about z, each about the fixed axes. Bring the object into the target orientation: 90° about x, then 90° about z.</p>",
+        "hint": "θ<sub>1</sub> = 90° (x) and θ<sub>3</sub> = 90° (z), θ<sub>2</sub> = 0."
+      },
+      "s2": {
+        "title": "Reverse the order",
+        "text": "<p>Now reverse the order. Each axis keeps its angle, so the rotation is first about z and then about x. Compare the new orientation with the previous matrix further down.</p>",
+        "act": "Reverse order",
+        "hint": "One click on “Reverse order” is enough, here or in the settings above."
+      },
+      "s3": {
+        "title": "Back to the first orientation",
+        "text": "<p>Keep the order z-y-x and bring the object back into the first orientation. You will need different angles for that.</p>",
+        "hint": "The inverse calculation only shows angles for the current matrix. Instead, type the target matrix into “Enter a matrix” (rows: 0 0 1 / 1 0 0 / 0 1 0) and click “Apply as angles”: the tool converts it into angles of the order z-y-x. One solution is θ = (0°, 90°, 90°)."
+      },
+      "s4": {
+        "title": "Remember",
+        "text": "<p>Rotations about different axes do not commute: R<sub>z</sub>·R<sub>x</sub> ≠ R<sub>x</sub>·R<sub>z</sub>. Only rotations about the same axis may appear in any order; their angles add up.</p>"
+      }
     },
-    "s5": {
-      "title": "Ways out",
-      "body": "<p>Gimbal Lock is a property of the angle description, not of the rotation: the matrix remains a perfectly ordinary rotation with det = 1. Ways out are a different rotation order whose lock lies elsewhere, or representations without such points, such as quaternions and axis–angle. Mechanical gimbals sometimes get a fourth ring for this reason.</p>",
-      "act": "Same orientation, different order"
+    "activePassive": {
+      "title": "Active and passive",
+      "summary": "Rotating the body or rotating the coordinate frame: R or Rᵀ.",
+      "s1": {
+        "title": "Active: the point moves along",
+        "text": "<p>In the active view, p is a point on the body with fixed coordinates in B: p<sub>B</sub> = (1, 0, 0). Rotate the body so that the point lies at (0, 1, 0) in A. The calculation is shown below under “Coordinate transformation”.</p>",
+        "hint": "p<sub>A</sub> = R · p<sub>B</sub>. A rotation of 90° about z takes x to y."
+      },
+      "s2": {
+        "title": "Passive: the frame rotates",
+        "text": "<p>Switch “Type” above to “passive”. Now p is a fixed point in space with coordinates in A. The body stays in place; only frame B rotates.</p>",
+        "hint": "The “Type” switch is in the settings."
+      },
+      "s3": {
+        "title": "Coordinates in the rotated frame",
+        "text": "<p>The fixed point p<sub>A</sub> = (1, 0, 0) should have the coordinates p<sub>B</sub> = (0, 1, 0) in the rotated frame B. Set θ<sub>3</sub> accordingly.</p>",
+        "hint": "In the passive view p<sub>B</sub> = Rᵀ · p<sub>A</sub>: the coordinates follow the opposite rotation. Try θ<sub>3</sub> = −90°."
+      },
+      "s4": {
+        "title": "Remember",
+        "text": "<p>Active: p<sub>A</sub> = R · p<sub>B</sub>. Passive: p<sub>B</sub> = Rᵀ · p<sub>A</sub>. The same matrix describes both; it is just applied in the other direction. Rᵀ = R⁻¹ is the opposite rotation.</p>"
+      }
     },
-    "mobility": "Mobility",
-    "angle13": "The axes of θ<sub>1</sub> and θ<sub>3</sub> enclose {deg}°.",
-    "angle13Lock": " They lie on one line: Gimbal Lock.",
-    "done": "Done: θ₂ is in the lock. Go on to the next step.",
-    "toGo": "{deg}° to go until the lock.",
-    "relock": "Set θ₂ back to {deg}°",
-    "msgTrade": "θ<sub>1</sub> was increased by 30°, θ<sub>3</sub> was {dir} by 30°. Largest change in the matrix: {dev}. The orientation is identical even though two sliders moved, because here {what} matters.",
-    "dirDown": "decreased",
-    "dirUp": "increased",
-    "whatSum": "only θ₁ + θ₃",
-    "whatDiff": "only θ₁ − θ₃",
-    "msgNudge": "The orientation changed by only 5°. To get there, the angles jump from ({before}) to ({after}): θ<sub>1</sub> by {d1}°, θ<sub>2</sub> by {d2}°, θ<sub>3</sub> by {d3}°. Close to the lock these jumps become arbitrarily large, which is why Euler angles are unsuitable there for control and animation.",
-    "msgReorder": "The same orientation in the order {order}: θ = ({ang}). The matrix is unchanged (difference {dev}), but the mobility is now {mob} %. So the lock depends on the chosen description, not on the orientation."
+    "intrExtr": {
+      "title": "Intrinsic and extrinsic",
+      "summary": "Fixed or rotating axes: same numbers, different orientation.",
+      "s1": {
+        "title": "Extrinsic: fixed axes",
+        "text": "<p>In the extrinsic reading every rotation is about the fixed axes of A. Bring the object into the target orientation: 90° about x, then 90° about the fixed y. “Intermediate frames” shows the individual steps.</p>",
+        "hint": "θ<sub>1</sub> = 90°, θ<sub>2</sub> = 90°, θ<sub>3</sub> = 0."
+      },
+      "s2": {
+        "title": "Intrinsic: rotating axes",
+        "text": "<p>Now switch to “intrinsic” without changing the angles. The second rotation is then about the already rotated axis y′, and the final orientation is different.</p>",
+        "hint": "The “Axes” switch is in the settings."
+      },
+      "s3": {
+        "title": "Same orientation, different reading",
+        "text": "<p>Stay intrinsic and bring the object back into the first orientation. You may also change the order.</p>",
+        "hint": "Intrinsic x-y-z with (a, b, c) equals extrinsic z-y-x with (c, b, a), and vice versa. Choose intrinsic z-y-x with (0°, 90°, 90°)."
+      },
+      "s4": {
+        "title": "Remember",
+        "text": "<p>Extrinsic: R = R<sub>3</sub>·R<sub>2</sub>·R<sub>1</sub>; the first rotation is on the right. Intrinsic: R = R<sub>1</sub>·R<sub>2</sub>·R<sub>3</sub>. The same sequence read backwards describes the same rotation in the other reading.</p>"
+      }
+    },
+    "pointTransform": {
+      "title": "Transforming a point",
+      "summary": "Converting the coordinates of a point between A and B.",
+      "s1": {
+        "title": "Choosing the point in B",
+        "text": "<p>B is rotated by 90° about z. The point has the coordinates p<sub>B</sub> in B, and in A p<sub>A</sub> = R · p<sub>B</sub>. Change p<sub>B</sub> (the “Point” fields above) so that p<sub>A</sub> = (0, 2, 0). Keep the angles.</p>",
+        "hint": "The first column of R is x′ = (0, 1, 0). Twice x′ gives (0, 2, 0), so p<sub>B</sub> = (2, 0, 0)."
+      },
+      "s2": {
+        "title": "Components along the axes",
+        "text": "<p>p<sub>A</sub> = x·x′ + y·y′ + z·z′: the coordinates in B say how far to go along the rotated axes. Choose p<sub>B</sub> so that p<sub>A</sub> = (−1, 0, 1).</p>",
+        "hint": "Here y′ = (−1, 0, 0) and z′ = (0, 0, 1). So p<sub>B</sub> = (0, 1, 1)."
+      },
+      "s3": {
+        "title": "Adjusting the rotation",
+        "text": "<p>Now p<sub>B</sub> = (0, 1, 0) stays fixed. Change the angles so that the point lies at (0, 0, 1) in A.</p>",
+        "hint": "You need a rotation that brings y′ up: 90° about x."
+      },
+      "s4": {
+        "title": "Backwards",
+        "text": "<p>To go from A back to B, use the transpose: p<sub>B</sub> = Rᵀ · p<sub>A</sub>. This is so simple because R is orthogonal; no inverse has to be computed.</p>"
+      }
+    },
+    "chain": {
+      "title": "Chain A→B→C",
+      "summary": "Chaining rotations: R_AC = R_AB · R_BC.",
+      "s1": {
+        "title": "B relative to A",
+        "text": "<p>There are now two sets of angles: θ for B relative to A and φ for C relative to B. First rotate B by 90° about z (slider θ<sub>1</sub>). C is attached to B and moves along.</p>",
+        "hint": "θ<sub>1</sub> = 90°, all φ = 0."
+      },
+      "s2": {
+        "title": "C relative to B",
+        "text": "<p>Now rotate C relative to B by 90° about y (slider φ<sub>2</sub>). The rotation is about the y-axis of B (y′), not about the fixed y-axis of A.</p>",
+        "hint": "φ<sub>2</sub> = 90°. Since B is already rotated about z, y′ points along −x."
+      },
+      "s3": {
+        "title": "Reaching a target through the chain",
+        "text": "<p>Bring C into the target orientation without changing B. Which rotation R<sub>BC</sub> is still missing?</p>",
+        "hint": "R<sub>BC</sub> = R<sub>AB</sub>ᵀ · R<sub>AC</sub>. Here that is a rotation of 90° about x: φ<sub>3</sub> = 90°."
+      },
+      "s4": {
+        "title": "Remember",
+        "text": "<p>The matrices are chained from left to right: R<sub>AC</sub> = R<sub>AB</sub> · R<sub>BC</sub>. A point in C is converted first with R<sub>BC</sub> to B and then with R<sub>AB</sub> to A. The matrix closer to A stands on the left.</p>"
+      }
+    },
+    "gimbal": {
+      "title": "Gimbal Lock",
+      "summary": "Why, in one position, two sliders do the same thing and one direction of rotation is lost.",
+      "s1": {
+        "title": "Three rings, three axes",
+        "text": "<p>A gimbal holds the body in three nested rings. Each slider turns one ring: the outer one about a fixed axis, the inner ones about axes carried along by the outer rings. This is exactly the intrinsic rotation sequence.</p><p>Move θ<sub>1</sub>, θ<sub>2</sub> and θ<sub>3</sub> one after another. The three coloured lines through the origin show the axis each slider is currently rotating about.</p>"
+      },
+      "s2": {
+        "title": "Tilt the middle ring",
+        "text": "<p>Slowly drag θ<sub>2</sub> to {deg}° and watch the mobility below. It measures how independent the three rotation axes are: 100 % means they are mutually perpendicular, 0 % means they lie in one plane.</p>",
+        "act": "Move θ₂ to {deg}°",
+        "hint": "Use the button “Move θ₂ to {deg}°” or drag the θ<sub>2</sub> slider to {deg}°.",
+        "progress": "{deg}° to go until the lock."
+      },
+      "s3": {
+        "title": "Two sliders, one axis",
+        "text": "<p>θ<sub>2</sub> is at {deg}°. The rotation axes of θ<sub>1</sub> and θ<sub>3</sub> now coincide, and both sliders are highlighted. They rotate the body about the same axis, so only their sum or difference matters: one of them no longer has an effect of its own.</p>",
+        "act": "Change θ₁ by 30°, compensate with θ₃"
+      },
+      "s4": {
+        "title": "Which rotation is missing?",
+        "text": "<p>All three rotation axes now lie in one plane. No slider can rotate about the axis perpendicular to it (violet line) from this position. The rotation itself is still possible, but the angles have to jump to get there.</p>",
+        "act": "Rotate 5° about the missing axis"
+      },
+      "s5": {
+        "title": "Ways out",
+        "text": "<p>Gimbal Lock is a property of the angle description, not of the rotation: the matrix remains a perfectly ordinary rotation with det = 1. Ways out are a different rotation order whose lock lies elsewhere, or representations without such points, such as quaternions and axis–angle. Mechanical gimbals sometimes get a fourth ring for this reason.</p>",
+        "act": "Same orientation, different order"
+      },
+      "mobility": "Mobility",
+      "angle13": "The axes of θ<sub>1</sub> and θ<sub>3</sub> enclose {deg}°.",
+      "angle13Lock": " They lie on one line: Gimbal Lock.",
+      "relock": "Set θ₂ back to {deg}°",
+      "msgTrade": "θ<sub>1</sub> was increased by 30°, θ<sub>3</sub> was {dir} by 30°. Largest change in the matrix: {dev}. The orientation is identical even though two sliders moved, because here {what} matters.",
+      "dirDown": "decreased",
+      "dirUp": "increased",
+      "whatSum": "only θ₁ + θ₃",
+      "whatDiff": "only θ₁ − θ₃",
+      "msgNudge": "The orientation changed by only 5°. To get there, the angles jump from ({before}) to ({after}): θ<sub>1</sub> by {d1}°, θ<sub>2</sub> by {d2}°, θ<sub>3</sub> by {d3}°. Close to the lock these jumps become arbitrarily large, which is why Euler angles are unsuitable there for control and animation.",
+      "msgReorder": "The same orientation in the order {order}: θ = ({ang}). The matrix is unchanged (difference {dev}), but the mobility is now {mob} %. So the lock depends on the chosen description, not on the orientation."
+    }
   }
 }

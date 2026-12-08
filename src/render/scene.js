@@ -8,7 +8,7 @@ import { ringAxes, ringFrames, missingAxis } from "../math/gimbal.js";
 import { t } from "../i18n/index.js";
 
 const COL = { X: 0xd62839, Y: 0x14893f, Z: 0x1f5eff }, COLN = [0xd62839, 0x14893f, 0x1f5eff];
-let renderer, scene, cam, objG, frameB, frameC, mid1, mid2, mid3, mid4, pm, lnA, lnB, arcL, axL, missL;
+let renderer, scene, cam, objG, ghostG, ghostF, frameB, frameC, mid1, mid2, mid3, mid4, pm, lnA, lnB, arcL, axL, missL;
 const rings = [], lessonL = [];
 let az = .9, el = .45, dist = 9;
 
@@ -34,11 +34,13 @@ function frame(len, r, op, names) {
   });
   return g;
 }
-function buildObject() {
+/** Beispielobjekt. ghost: halbtransparente Kopie für die Ziellage in Lektionen. */
+function buildObject(ghost) {
   const g = new THREE.Group(); g.matrixAutoUpdate = false;
-  const lm = new THREE.LineBasicMaterial({ color: 0x1b2430, transparent: true, opacity: .55 });
+  const lm = new THREE.LineBasicMaterial({ color: 0x1b2430, transparent: true, opacity: ghost ? .35 : .55 });
   const part = (geo, col, pos, rot) => {
-    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col })); m.position.set(...pos);
+    const mat = ghost ? new THREE.MeshLambertMaterial({ color: col, transparent: true, opacity: .28, depthWrite: false }) : new THREE.MeshLambertMaterial({ color: col });
+    const m = new THREE.Mesh(geo, mat); m.position.set(...pos);
     if (rot) m.rotation.z = rot;
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), lm)); g.add(m);
   };
@@ -78,7 +80,9 @@ export function initScene(view) {
   scene.add(new THREE.AmbientLight(0xffffff, .75)); const dl = new THREE.DirectionalLight(0xffffff, .7); dl.position.set(4, -3, 8); scene.add(dl);
   const grid = new THREE.GridHelper(8, 16, 0x8896a5, 0x8896a5); grid.rotation.x = Math.PI / 2; grid.material.transparent = true; grid.material.opacity = .22; scene.add(grid);
   const fA = frame(2.6, .014, .45, ["x", "y", "z"]); setM(fA, I3()); scene.add(fA);
-  objG = buildObject(); scene.add(objG);
+  objG = buildObject(false); scene.add(objG);
+  ghostG = buildObject(true); ghostG.visible = false; scene.add(ghostG);
+  ghostF = frame(2.1, .018, .35); ghostF.visible = false; scene.add(ghostF);
   frameB = frame(2.1, .035, 1, ["x′", "y′", "z′"]); scene.add(frameB);
   frameC = frame(1.6, .03, .8, ["x″", "y″", "z″"]); frameC.visible = false; scene.add(frameC);
   mid1 = frame(1.5, .012, .4); mid2 = frame(1.5, .012, .4); mid3 = frame(1.2, .012, .4); mid4 = frame(1.2, .012, .4); scene.add(mid1, mid2, mid3, mid4);
@@ -109,8 +113,10 @@ export function initScene(view) {
 export const sceneReady = () => !!renderer;
 
 /** c: Teilmatrizen A->B, c2: B->C (oder null), Rt: Gesamtdrehung, pA: Punkt in A, pL: Punkt im letzten System.
-    s: Zustand, kA: Animationsfaktor, lessonStep: Schritt der Gimbal-Lektion (-1 = aus). */
-export function drawScene(c, c2, Rt, pA, pL, s, kA, lessonStep) {
+    s: Zustand, kA: Animationsfaktor.
+    opt (aus der Lektion): target = Ziellage (Matrix) oder null, ringAxes = Drehachsen der Ringe zeigen,
+    missingAxis = fehlende Achse im Gimbal Lock zeigen. */
+export function drawScene(c, c2, Rt, pA, pL, s, kA, opt = {}) {
   const chain = !!c2, angK = s.ang.map(a => a * kA);
   setM(objG, s.active ? Rt : I3());
   setM(frameB, c.R);
@@ -118,6 +124,8 @@ export function drawScene(c, c2, Rt, pA, pL, s, kA, lessonStep) {
   setM(mid1, c.P[0]); setM(mid2, c.P[1]); mid1.visible = mid2.visible = s.steps;
   mid3.visible = mid4.visible = s.steps && chain;
   if (chain) { setM(mid3, mul(c.R, c2.P[0])); setM(mid4, mul(c.R, c2.P[1])); }
+  ghostG.visible = ghostF.visible = !!opt.target;
+  if (opt.target) { setM(ghostG, opt.target); setM(ghostF, opt.target); }
   pm.position.copy(V(pA));
   const col = j => [0, 1, 2].map(i => Rt[i][j]);
   const bx = col(0), by = col(1);
@@ -137,12 +145,12 @@ export function drawScene(c, c2, Rt, pA, pL, s, kA, lessonStep) {
     rg.mat.color.setHex(COLN[pi]);
   });
   // Lektion: Drehachsen der Regler als Linien durch den Ursprung
-  const la = lessonStep >= 0 ? ringAxes(s.order, angK, s.extr) : null;
+  const la = opt.ringAxes ? ringAxes(s.order, angK, s.extr) : null;
   lessonL.forEach((l, m) => {
     l.visible = !!la; if (!la) return;
     l.geometry.setFromPoints([V(la.w[m].map(v => -v * 3)), V(la.w[m].map(v => v * 3))]); l.material.color.setHex(COLN[AX[la.seq[m]]]);
   });
-  missL.visible = !!la && lessonStep >= 3;
+  missL.visible = !!la && !!opt.missingAxis;
   if (missL.visible) { const n = missingAxis(la.w); missL.geometry.setFromPoints([V(n.map(v => -v * 3)), V(n.map(v => v * 3))]); }
   // Drehachse und Bogen der zuletzt verstellten Drehung
   const g = s.lastG && chain ? 1 : 0, i = s.last, cc = g ? c2 : c, angs = g ? s.ang2 : s.ang;
