@@ -91,3 +91,18 @@ details p,details li{color:var(--mute);margin:6px 0}
 .qsol{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .lgoal.bad{color:var(--warn)}
 #quiz .pt input{width:80px}
+/* Szenarien */
+#panel[data-scn="robot"] .rot-only{display:none}
+.seg.locked{opacity:.6}
+.seg button:disabled{cursor:not-allowed}
+.mat.m4{grid-template-columns:repeat(4,auto)}
+.scroll{overflow-x:auto;max-width:100%}
+table.dh{border-collapse:collapse;margin:8px 0;font-size:13px}
+table.dh th,table.dh td{padding:3px 6px;text-align:center;border-bottom:1px solid var(--line)}
+table.dh input{width:76px;text-align:right}
+#scnStatic .arow{grid-template-columns:40px 1fr 70px}
+#scnStatic label.pt span{color:var(--mute);min-width:18px}
+#scnStatic label.pt input{width:80px}
+.camimg{margin:10px 0 0;max-width:100%}
+.camimg svg{display:block;width:100%;max-width:480px;height:auto;aspect-ratio:4/3}
+.camimg figcaption{margin-top:6px}

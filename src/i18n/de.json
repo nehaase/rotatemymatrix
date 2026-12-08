@@ -137,7 +137,8 @@
     "linkNote": "Der Link speichert Reihenfolge, Winkel, Schalter, Punkt und Sprache. Wer ihn öffnet, sieht genau diese Einstellung.",
     "conv": "Rechtssystem, z oben, Spaltenvektoren: {rel}",
     "info": "Euler {order}, {mode}, θ = ({ang})°",
-    "infoChain": ", φ = ({ang})°"
+    "infoChain": ", φ = ({ang})°",
+    "copyFail": "Nicht kopiert – Text ist markiert"
   },
   "explain": {
     "summary": "Erklärungen",
@@ -475,6 +476,94 @@
       "recogRight": "Richtig ist <b>{letter}</b>.",
       "recogCols": "Ihre Spalten sind die Achsen der Ziellage: x′ = ({x}), y′ = ({y}), z′ = ({z}). Die anderen Matrizen:",
       "generated": "So entsteht die Ziellage:"
+    }
+  },
+  "scn": {
+    "heading": "Szenario",
+    "label": "Anwendung",
+    "locked": "Durch das gewählte Szenario festgelegt",
+    "standard": {
+      "name": "Standard (reine Rotation)",
+      "desc": "Die reine Rotationsansicht: zwei Koordinatensysteme A und B, Drehung ohne Verschiebung."
+    },
+    "aircraft": {
+      "name": "Flugzeug: Roll, Nick, Gier",
+      "desc": "Die Lage eines Flugzeugs mit Gier ψ (um z), Nick θ (um y′) und Roll φ (um x″). Das ist die Folge z-y-x intrinsisch; Reihenfolge und Lesart sind hier fest. Körperachsen: x′ = Längsachse (Nase), y′ = Querachse (Flügel), z′ = Hochachse.",
+      "axes": "Achsenlage",
+      "axStd": "Standard (z oben)",
+      "axAv": "Luftfahrt (z unten)",
+      "noteStd": "Standardansicht: x vorn, y links, z oben. Positives Nicken (um y nach links) senkt hier die Nase, positives Gieren (um z nach oben) dreht die Nase nach links.",
+      "noteAv": "Luftfahrt-Norm (DIN 9300 / ISO 1151): x vorn, y rechts, z unten. Gegenüber der Standardansicht ist alles um 180° um x gedreht, es bleibt ein Rechtssystem. Positives Nicken hebt die Nase, positives Gieren dreht nach rechts, positives Rollen senkt die rechte Fläche. Das 3D-Bild zeigt die Welt hier mit z nach unten.",
+      "map": "Zuordnung zu den Reglern und Matrizen unten: ψ = θ₁, θ = θ₂, φ = θ₃. R = R<sub>z</sub>(ψ)·R<sub>y</sub>(θ)·R<sub>x</sub>(φ); die Spalten sind die Körperachsen in Koordinaten des erdfesten Systems.",
+      "yaw": "ψ Gier um <b class=\"axz\">z</b>",
+      "pitch": "θ Nick um <b class=\"axy\">y′</b>",
+      "roll": "φ Roll um <b class=\"axx\">x″</b>",
+      "legend": "<b>A</b> erdfest (dünn) · <b>B</b> Körperachsen (kräftig) · Maus ziehen: Ansicht drehen, Rad: zoomen"
+    },
+    "robot": {
+      "name": "Roboterarm (Denavit-Hartenberg)",
+      "desc": "Ein Arm mit drei Drehgelenken. Jedes Gelenk wird durch eine Zeile der Denavit-Hartenberg-Tabelle beschrieben; daraus entstehen homogene 4×4-Matrizen mit Drehung und Verschiebung.",
+      "conv": "Klassische DH-Konvention: A<sub>i</sub> = Rot<sub>z</sub>(θ<sub>i</sub>)·Trans<sub>z</sub>(d<sub>i</sub>)·Trans<sub>x</sub>(a<sub>i</sub>)·Rot<sub>x</sub>(α<sub>i</sub>). Gelenk i dreht um die Achse z<sub>i−1</sub>. θ und α in Grad, d und a in Längeneinheiten des 3D-Bildes.",
+      "joint": "Gelenk",
+      "cellAria": "Gelenk {n}, {k}",
+      "col": {
+        "theta": "Gelenkwinkel θ",
+        "d": "Versatz d",
+        "a": "Länge a",
+        "alpha": "Verwindung α"
+      },
+      "reset": "Standardarm",
+      "single": "Gelenkmatrizen",
+      "total": "Gesamttransformation",
+      "totalNote": "Oben links steht die Drehung (Spalten = Achsen x₃, y₃, z₃ des Endeffektors in Koordinaten der Basis), rechts die Verschiebung (Position des Endeffektors). Die letzte Zeile (0, 0, 0, 1) macht die Verkettung durch Multiplikation möglich: p<sub>0</sub> = T<sub>03</sub> · (p<sub>3</sub>, 1).",
+      "end": "Endeffektor",
+      "pos": "Position",
+      "orient": "Orientierung",
+      "rpy": "Orientierung als Gier, Nick, Roll (z-y-x intrinsisch): ψ = {yaw}, θ = {pitch}, φ = {roll}.",
+      "rpyLock": "Orientierung als Gier, Nick, Roll (z-y-x intrinsisch): ψ = {yaw}, θ = {pitch}, φ = {roll}. Achtung: Hier liegt ein Gimbal Lock vor, ψ und φ sind nicht eindeutig.",
+      "expInfo": "Roboterarm, klassische DH-Konvention, Gelenkwinkel θ = ({th})°",
+      "expConv": "homogen: p_0 = T_03 @ [p_3; 1]",
+      "legend": "Basis (Ursprung) · Gelenke orange · Endeffektor mit Achsen x₃, y₃, z₃ · Maus ziehen: Ansicht drehen, Rad: zoomen"
+    },
+    "camera": {
+      "name": "Kamera (Lochkamera)",
+      "desc": "Eine Kamera beobachtet den Punkt p in der Welt. System A ist die Welt, System B die Kamera. Die Regler drehen die Kamera, die Position t verschiebt sie.",
+      "conv": "OpenCV-Konvention: Kamera-x nach rechts, Kamera-y nach unten, Kamera-z in Blickrichtung. Bildkoordinaten u nach rechts, v nach unten, Ursprung oben links; Bildgröße 640 × 480 Pixel. Brennweite f und Bildmitte (c<sub>x</sub>, c<sub>y</sub>) in Pixeln.",
+      "intr": "Intrinsisch",
+      "pos": "Position t",
+      "reset": "Standardkamera",
+      "point": "Punkt p<sub>W</sub> (Welt)",
+      "rNote": "Die Spalten von R<sub>WC</sub> sind die Kameraachsen in Weltkoordinaten, t ist das Kamerazentrum in der Welt.",
+      "w2c": "Welt → Kamera",
+      "tNote": "Extrinsische Matrix: p<sub>C</sub> = T<sub>CW</sub> · (p<sub>W</sub>, 1)",
+      "c2i": "Kamera → Bild",
+      "inside": "Der Punkt trifft das Bild bei (u, v) = ({u}, {v}).",
+      "outside": "Der Punkt liegt vor der Kamera, aber außerhalb des Bildes: (u, v) = ({u}, {v}).",
+      "behind": "Der Punkt liegt hinter der Kamera (z<sub>C</sub> ≤ 0) und wird nicht abgebildet.",
+      "imgAria": "Kamerabild mit Bildmitte, projizierten Weltachsen und dem Punkt p",
+      "imgCap": "Kamerabild: Kreuz = Bildmitte, farbige Linien = Weltachsen x, y, z (Länge 1,5), gelb = Punkt p.",
+      "legend": "<b>A</b> Welt (dünn) · <b>B</b> Kamera (kräftig, im Kamerazentrum) · violett: Sichtpyramide, Strich oben = Bildoberkante · gelb: Sehstrahl zum Punkt"
+    },
+    "imu": {
+      "name": "Smartphone / IMU",
+      "desc": "Die Lage eines Smartphones, live aus dem Lagesensor oder simuliert. Die Matrix oben und das 3D-Bild folgen in Echtzeit.",
+      "conv": "W3C DeviceOrientation: Erdsystem x nach Osten, y nach Norden, z nach oben; Gerätesystem x nach rechts, y zur Oberkante, z aus dem Bildschirm. R = R<sub>z</sub>(α)·R<sub>x</sub>(β)·R<sub>y</sub>(γ), also z-x-y intrinsisch (hier fest). Die Spalten von R sind die Geräteachsen in Erdkoordinaten. Eine Drehung des Bildschirms (Querformat) wird nicht ausgeglichen.",
+      "alpha": "α um <b class=\"axz\">z</b>",
+      "beta": "β um <b class=\"axx\">x′</b>",
+      "gamma": "γ um <b class=\"axy\">y″</b>",
+      "stSensor": "Live: Lagesensor des Geräts",
+      "stSim": "Simulation (kein Sensor aktiv)",
+      "stWaiting": "Warte auf Sensordaten …",
+      "stOff": "Angehalten",
+      "whyInsecure": "Sensordaten gibt es nur über HTTPS. Diese Seite ist nicht sicher geladen (z. B. als lokale Datei), deshalb läuft eine Simulation.",
+      "whyNone": "Dieses Gerät liefert keine Lagedaten (z. B. ein Desktop-Rechner), deshalb läuft eine Simulation.",
+      "whyDenied": "Der Zugriff auf den Lagesensor wurde nicht erlaubt.",
+      "whyAsk": "Auf diesem Gerät muss der Zugriff auf den Lagesensor erst erlaubt werden. Bis dahin läuft eine Simulation.",
+      "allow": "Sensor erlauben",
+      "sensor": "Sensor verwenden",
+      "sim": "Simulation starten",
+      "stop": "Anhalten",
+      "legend": "<b>A</b> Erde: x Osten, y Norden, z oben (dünn) · <b>B</b> Gerät (kräftig) · gelb markiert: Oberkante des Geräts"
     }
   }
 }

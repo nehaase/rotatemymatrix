@@ -137,7 +137,8 @@
     "linkNote": "The link stores order, angles, switches, point and language. Whoever opens it sees exactly this setting.",
     "conv": "right-handed, z up, column vectors: {rel}",
     "info": "Euler {order}, {mode}, θ = ({ang})°",
-    "infoChain": ", φ = ({ang})°"
+    "infoChain": ", φ = ({ang})°",
+    "copyFail": "Not copied – text is selected"
   },
   "explain": {
     "summary": "Explanations",
@@ -475,6 +476,94 @@
       "recogRight": "The correct answer is <b>{letter}</b>.",
       "recogCols": "Its columns are the axes of the target orientation: x′ = ({x}), y′ = ({y}), z′ = ({z}). The other matrices:",
       "generated": "This is how the target orientation is produced:"
+    }
+  },
+  "scn": {
+    "heading": "Scenario",
+    "label": "Application",
+    "locked": "Fixed by the selected scenario",
+    "standard": {
+      "name": "Standard (pure rotation)",
+      "desc": "The pure rotation view: two coordinate frames A and B, rotation without translation."
+    },
+    "aircraft": {
+      "name": "Aircraft: roll, pitch, yaw",
+      "desc": "The attitude of an aircraft with yaw ψ (about z), pitch θ (about y′) and roll φ (about x″). This is the z-y-x intrinsic sequence; order and reading are fixed here. Body axes: x′ = longitudinal axis (nose), y′ = lateral axis (wings), z′ = vertical axis.",
+      "axes": "Axis convention",
+      "axStd": "Standard (z up)",
+      "axAv": "Aviation (z down)",
+      "noteStd": "Standard view: x forward, y left, z up. Positive pitch (about y pointing left) lowers the nose here; positive yaw (about z pointing up) turns the nose to the left.",
+      "noteAv": "Aviation standard (DIN 9300 / ISO 1151): x forward, y right, z down. Compared with the standard view everything is rotated by 180° about x; it is still right-handed. Positive pitch raises the nose, positive yaw turns right, positive roll lowers the right wing. The 3D view shows the world with z pointing down here.",
+      "map": "Mapping to the sliders and matrices below: ψ = θ₁, θ = θ₂, φ = θ₃. R = R<sub>z</sub>(ψ)·R<sub>y</sub>(θ)·R<sub>x</sub>(φ); the columns are the body axes in coordinates of the earth-fixed frame.",
+      "yaw": "ψ yaw about <b class=\"axz\">z</b>",
+      "pitch": "θ pitch about <b class=\"axy\">y′</b>",
+      "roll": "φ roll about <b class=\"axx\">x″</b>",
+      "legend": "<b>A</b> earth-fixed (thin) · <b>B</b> body axes (bold) · drag: rotate view, wheel: zoom"
+    },
+    "robot": {
+      "name": "Robot arm (Denavit–Hartenberg)",
+      "desc": "An arm with three revolute joints. Each joint is described by one row of the Denavit–Hartenberg table; this gives homogeneous 4×4 matrices with rotation and translation.",
+      "conv": "Classic DH convention: A<sub>i</sub> = Rot<sub>z</sub>(θ<sub>i</sub>)·Trans<sub>z</sub>(d<sub>i</sub>)·Trans<sub>x</sub>(a<sub>i</sub>)·Rot<sub>x</sub>(α<sub>i</sub>). Joint i rotates about the axis z<sub>i−1</sub>. θ and α in degrees, d and a in length units of the 3D view.",
+      "joint": "Joint",
+      "cellAria": "Joint {n}, {k}",
+      "col": {
+        "theta": "joint angle θ",
+        "d": "offset d",
+        "a": "length a",
+        "alpha": "twist α"
+      },
+      "reset": "Default arm",
+      "single": "Joint matrices",
+      "total": "Overall transformation",
+      "totalNote": "The upper left block is the rotation (columns = axes x₃, y₃, z₃ of the end effector in base coordinates), the right column is the translation (position of the end effector). The last row (0, 0, 0, 1) makes chaining by multiplication possible: p<sub>0</sub> = T<sub>03</sub> · (p<sub>3</sub>, 1).",
+      "end": "End effector",
+      "pos": "Position",
+      "orient": "Orientation",
+      "rpy": "Orientation as yaw, pitch, roll (z-y-x intrinsic): ψ = {yaw}, θ = {pitch}, φ = {roll}.",
+      "rpyLock": "Orientation as yaw, pitch, roll (z-y-x intrinsic): ψ = {yaw}, θ = {pitch}, φ = {roll}. Note: this is a gimbal lock; ψ and φ are not unique.",
+      "expInfo": "Robot arm, classic DH convention, joint angles θ = ({th})°",
+      "expConv": "homogeneous: p_0 = T_03 @ [p_3; 1]",
+      "legend": "Base (origin) · joints orange · end effector with axes x₃, y₃, z₃ · drag: rotate view, wheel: zoom"
+    },
+    "camera": {
+      "name": "Camera (pinhole)",
+      "desc": "A camera observes the point p in the world. Frame A is the world, frame B the camera. The sliders rotate the camera; the position t moves it.",
+      "conv": "OpenCV convention: camera x to the right, camera y down, camera z along the viewing direction. Image coordinates u to the right, v down, origin top left; image size 640 × 480 pixels. Focal length f and principal point (c<sub>x</sub>, c<sub>y</sub>) in pixels.",
+      "intr": "Intrinsics",
+      "pos": "Position t",
+      "reset": "Default camera",
+      "point": "Point p<sub>W</sub> (world)",
+      "rNote": "The columns of R<sub>WC</sub> are the camera axes in world coordinates; t is the camera centre in the world.",
+      "w2c": "World → camera",
+      "tNote": "Extrinsic matrix: p<sub>C</sub> = T<sub>CW</sub> · (p<sub>W</sub>, 1)",
+      "c2i": "Camera → image",
+      "inside": "The point hits the image at (u, v) = ({u}, {v}).",
+      "outside": "The point is in front of the camera but outside the image: (u, v) = ({u}, {v}).",
+      "behind": "The point is behind the camera (z<sub>C</sub> ≤ 0) and is not imaged.",
+      "imgAria": "Camera image with principal point, projected world axes and the point p",
+      "imgCap": "Camera image: cross = principal point, coloured lines = world axes x, y, z (length 1.5), yellow = point p.",
+      "legend": "<b>A</b> world (thin) · <b>B</b> camera (bold, at the camera centre) · violet: viewing frustum, tick on top = top edge of the image · yellow: ray to the point"
+    },
+    "imu": {
+      "name": "Smartphone / IMU",
+      "desc": "The orientation of a smartphone, live from the orientation sensor or simulated. The matrix above and the 3D view follow in real time.",
+      "conv": "W3C DeviceOrientation: earth frame x east, y north, z up; device frame x to the right, y towards the top edge, z out of the screen. R = R<sub>z</sub>(α)·R<sub>x</sub>(β)·R<sub>y</sub>(γ), i.e. z-x-y intrinsic (fixed here). The columns of R are the device axes in earth coordinates. Screen rotation (landscape) is not compensated.",
+      "alpha": "α about <b class=\"axz\">z</b>",
+      "beta": "β about <b class=\"axx\">x′</b>",
+      "gamma": "γ about <b class=\"axy\">y″</b>",
+      "stSensor": "Live: the device's orientation sensor",
+      "stSim": "Simulation (no sensor active)",
+      "stWaiting": "Waiting for sensor data …",
+      "stOff": "Paused",
+      "whyInsecure": "Sensor data is only available over HTTPS. This page was not loaded securely (e.g. as a local file), so a simulation is running.",
+      "whyNone": "This device provides no orientation data (e.g. a desktop computer), so a simulation is running.",
+      "whyDenied": "Access to the orientation sensor was not allowed.",
+      "whyAsk": "On this device, access to the orientation sensor has to be allowed first. Until then a simulation is running.",
+      "allow": "Allow sensor",
+      "sensor": "Use sensor",
+      "sim": "Start simulation",
+      "stop": "Pause",
+      "legend": "<b>A</b> earth: x east, y north, z up (thin) · <b>B</b> device (bold) · marked in yellow: top edge of the device"
     }
   }
 }

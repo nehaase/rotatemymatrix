@@ -30,7 +30,14 @@
       </ul>
     </details>
 
-    <section>
+    <section id="scnSec">
+      <h2 data-i18n="scn.heading"></h2>
+      <div class="row"><label class="lbl" for="scnSel" data-i18n="scn.label"></label><select id="scnSel"></select></div>
+      <div id="scnStatic"></div>
+      <div id="scnLive"></div>
+    </section>
+
+    <section class="rot-only">
       <h2 data-i18n="settings.title"></h2>
       <div class="row"><span class="lbl" data-i18n="settings.kind"></span>
         <div class="seg" data-key="active" data-i18n-title="settings.kindTitle"><button data-v="true" data-i18n="settings.active"></button><button data-v="false" data-i18n="settings.passive"></button></div></div>
@@ -44,7 +51,7 @@
       <div id="modeNote" class="note"></div>
     </section>
 
-    <section>
+    <section class="rot-only">
       <h2 data-i18n="angles.title"></h2>
       <div id="angles"></div>
       <div class="row" style="margin-top:12px">
@@ -84,14 +91,14 @@
       <div id="quiz"></div>
     </section>
 
-    <section id="math"></section>
+    <section id="math" class="rot-only"></section>
 
-    <section>
+    <section class="rot-only">
       <h2 data-i18n="euler.title"></h2>
       <div id="eulerOut"></div>
     </section>
 
-    <section>
+    <section class="rot-only">
       <h2 data-i18n="editor.title"></h2>
       <p class="note" style="margin-top:0" data-i18n="editor.note"></p>
       <div class="row" style="margin-top:10px"><span class="mgrid" id="mgrid"></span></div>

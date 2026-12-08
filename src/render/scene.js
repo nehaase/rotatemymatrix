@@ -3,12 +3,14 @@
    (nur zum einmaligen Ausrichten der Pfeil-/Ring-Geometrie entlang ihrer Achse). */
 import * as THREE from "three";
 import { mul, mv, cross, I3 } from "../math/matrix.js";
+import { rotOf, transOf } from "../math/homogeneous.js";
+import { IMAGE } from "../math/camera.js";
 import { AX, DEG } from "../math/rotation.js";
 import { ringAxes, ringFrames, missingAxis } from "../math/gimbal.js";
 import { t } from "../i18n/index.js";
 
 const COL = { X: 0xd62839, Y: 0x14893f, Z: 0x1f5eff }, COLN = [0xd62839, 0x14893f, 0x1f5eff];
-let renderer, scene, cam, objG, ghostG, ghostF, frameB, frameC, mid1, mid2, mid3, mid4, pm, lnA, lnB, arcL, axL, missL;
+let renderer, scene, world, cam, objG, ghostG, ghostF, planeUp, planeDown, phoneG, camG, camLines, rayL, robotG, robotParts, frameB, frameC, mid1, mid2, mid3, mid4, pm, lnA, lnB, arcL, axL, missL;
 const rings = [], lessonL = [];
 let az = .9, el = .45, dist = 9;
 
@@ -56,12 +58,66 @@ function buildRings() { // drei ineinander gelagerte Ringe, außen -> innen
     const mat = new THREE.MeshLambertMaterial({ color: 0x888888 });
     const torus = new THREE.Mesh(new THREE.TorusGeometry(r, .035, 10, 96), mat);
     const pv = [0, 1].map(() => new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 10), mat));
-    g.add(torus, pv[0], pv[1]); scene.add(g); rings.push({ g, torus, pv, r, mat });
+    g.add(torus, pv[0], pv[1]); world.add(g); rings.push({ g, torus, pv, r, mat });
   });
 }
-function setM(o, R) {
-  o.matrix.set(R[0][0], R[0][1], R[0][2], 0, R[1][0], R[1][1], R[1][2], 0, R[2][0], R[2][1], R[2][2], 0, 0, 0, 0, 1);
+function setM(o, R, t = [0, 0, 0]) {
+  o.matrix.set(R[0][0], R[0][1], R[0][2], t[0], R[1][0], R[1][1], R[1][2], t[1], R[2][0], R[2][1], R[2][2], t[2], 0, 0, 0, 1);
   o.matrixWorldNeedsUpdate = true;
+}
+const nrm = v => { const l = Math.hypot(...v); return l < 1e-12 ? null : v.map(x => x / l); };
+/** Zylinder (Einheitsgeometrie entlang y) von a nach b legen. Die Lage wird aus eigenen Vektoren gebaut,
+    ohne Rotationsfunktionen von three.js: Spalten = (x′·r, Richtung·Länge, z′·r), Verschiebung = Mitte. */
+function placeCyl(mesh, a, b, r) {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d), y = nrm(d);
+  mesh.visible = !!y; if (!y) return;
+  const x = nrm(cross(y, Math.abs(y[2]) < .9 ? [0, 0, 1] : [1, 0, 0])), z = cross(x, y);
+  mesh.matrix.set(x[0] * r, y[0] * L, z[0] * r, (a[0] + b[0]) / 2, x[1] * r, y[1] * L, z[1] * r, (a[1] + b[1]) / 2, x[2] * r, y[2] * L, z[2] * r, (a[2] + b[2]) / 2, 0, 0, 0, 1);
+  mesh.matrixWorldNeedsUpdate = true;
+}
+/** Flugzeug im Körpersystem: Nase +x, Flügel entlang y, Seitenleitwerk nach finSign·z (+1: z oben, −1: Luftfahrt, z unten). */
+function buildPlane(finSign) {
+  const g = new THREE.Group(); g.matrixAutoUpdate = false;
+  const lm = new THREE.LineBasicMaterial({ color: 0x1b2430, transparent: true, opacity: .5 });
+  const part = (geo, col, pos) => { const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col })); m.position.set(...pos); m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), lm)); g.add(m); };
+  part(new THREE.BoxGeometry(2.2, .36, .36), 0xd7dde5, [0, 0, 0]);                 // Rumpf
+  part(new THREE.BoxGeometry(.5, .26, .26), 0x3a6fd8, [1.3, 0, .02 * finSign]);   // Cockpit/Nase
+  part(new THREE.BoxGeometry(.6, 2.8, .05), 0x8da2b8, [.1, 0, 0]);                // Flügel
+  part(new THREE.BoxGeometry(.35, 1.1, .04), 0x8da2b8, [-.95, 0, 0]);             // Höhenleitwerk
+  part(new THREE.BoxGeometry(.4, .05, .55), 0xd62839, [-.95, 0, .3 * finSign]);   // Seitenleitwerk
+  return g;
+}
+/** Smartphone im Gerätesystem: x rechts, y zur Oberkante, z aus dem Bildschirm. */
+function buildPhone() {
+  const g = new THREE.Group(); g.matrixAutoUpdate = false;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, .12), new THREE.MeshLambertMaterial({ color: 0x2b3440 }));
+  const screen = new THREE.Mesh(new THREE.BoxGeometry(.98, 1.95, .01), new THREE.MeshLambertMaterial({ color: 0x4f8cff }));
+  screen.position.z = .065;
+  const top = new THREE.Mesh(new THREE.BoxGeometry(.3, .05, .02), new THREE.MeshLambertMaterial({ color: 0xe8a100 }));
+  top.position.set(0, .98, .075); // Lautsprecher: markiert die Oberkante (+y)
+  g.add(body, screen, top);
+  return g;
+}
+/** Kamera als Sichtpyramide (Linien, Geometrie wird pro Bild aus f, c_x, c_y berechnet). */
+function buildCamera() {
+  const g = new THREE.Group(); g.matrixAutoUpdate = false;
+  camLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x8a5cc2 }));
+  const box = new THREE.Mesh(new THREE.BoxGeometry(.4, .3, .3), new THREE.MeshLambertMaterial({ color: 0x5d6b7a }));
+  box.position.z = -.15;
+  g.add(camLines, box);
+  return g;
+}
+function buildRobot() {
+  const g = new THREE.Group();
+  const mat = c => new THREE.MeshLambertMaterial({ color: c });
+  const cyl = (c) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 18), mat(c)); m.matrixAutoUpdate = false; g.add(m); return m; };
+  const base = cyl(0x5d6b7a);
+  const joints = [0, 1, 2].map(() => cyl(0xf08a24));
+  const links = [0, 1, 2].flatMap(() => [cyl(0x8da2b8), cyl(0x8da2b8)]);
+  const frames = [1, 2].map(() => { const f = frame(.7, .012, .7); g.add(f); return f; });
+  const endF = frame(1.0, .03, 1, ["x₃", "y₃", "z₃"]); g.add(endF);
+  robotParts = { base, joints, links, frames, endF };
+  return g;
 }
 const V = a => new THREE.Vector3(a[0], a[1], a[2]);
 
@@ -78,24 +134,30 @@ export function initScene(view) {
   view.prepend(renderer.domElement);
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(40, 1, .1, 100); cam.up.set(0, 0, 1);
   scene.add(new THREE.AmbientLight(0xffffff, .75)); const dl = new THREE.DirectionalLight(0xffffff, .7); dl.position.set(4, -3, 8); scene.add(dl);
-  const grid = new THREE.GridHelper(8, 16, 0x8896a5, 0x8896a5); grid.rotation.x = Math.PI / 2; grid.material.transparent = true; grid.material.opacity = .22; scene.add(grid);
-  const fA = frame(2.6, .014, .45, ["x", "y", "z"]); setM(fA, I3()); scene.add(fA);
-  objG = buildObject(false); scene.add(objG);
-  ghostG = buildObject(true); ghostG.visible = false; scene.add(ghostG);
-  ghostF = frame(2.1, .018, .35); ghostF.visible = false; scene.add(ghostF);
-  frameB = frame(2.1, .035, 1, ["x′", "y′", "z′"]); scene.add(frameB);
-  frameC = frame(1.6, .03, .8, ["x″", "y″", "z″"]); frameC.visible = false; scene.add(frameC);
-  mid1 = frame(1.5, .012, .4); mid2 = frame(1.5, .012, .4); mid3 = frame(1.2, .012, .4); mid4 = frame(1.2, .012, .4); scene.add(mid1, mid2, mid3, mid4);
+  // Alle Inhalte hängen an world; dessen Matrix stellt die Welt bei Bedarf auf den Kopf (Luftfahrt: z nach unten).
+  world = new THREE.Group(); world.matrixAutoUpdate = false; scene.add(world);
+  const grid = new THREE.GridHelper(8, 16, 0x8896a5, 0x8896a5); grid.rotation.x = Math.PI / 2; grid.material.transparent = true; grid.material.opacity = .22; world.add(grid);
+  const fA = frame(2.6, .014, .45, ["x", "y", "z"]); setM(fA, I3()); world.add(fA);
+  objG = buildObject(false); world.add(objG);
+  ghostG = buildObject(true); ghostG.visible = false; world.add(ghostG);
+  ghostF = frame(2.1, .018, .35); ghostF.visible = false; world.add(ghostF);
+  frameB = frame(2.1, .035, 1, ["x′", "y′", "z′"]); world.add(frameB);
+  frameC = frame(1.6, .03, .8, ["x″", "y″", "z″"]); frameC.visible = false; world.add(frameC);
+  mid1 = frame(1.5, .012, .4); mid2 = frame(1.5, .012, .4); mid3 = frame(1.2, .012, .4); mid4 = frame(1.2, .012, .4); world.add(mid1, mid2, mid3, mid4);
   buildRings();
-  pm = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshBasicMaterial({ color: 0xe8a100 })); scene.add(pm);
+  planeUp = buildPlane(1); planeDown = buildPlane(-1); phoneG = buildPhone(); camG = buildCamera(); robotG = buildRobot();
+  planeUp.visible = planeDown.visible = phoneG.visible = camG.visible = robotG.visible = false;
+  world.add(planeUp, planeDown, phoneG, camG, robotG);
+  rayL = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe8a100 })); rayL.visible = false; world.add(rayL);
+  pm = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshBasicMaterial({ color: 0xe8a100 })); world.add(pm);
   lnA = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x7d8896 }));
   lnB = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe8a100 }));
   arcL = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe8a100 }));
   axL = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe8a100, transparent: true, opacity: .6 }));
-  scene.add(lnA, lnB, arcL, axL);
+  world.add(lnA, lnB, arcL, axL);
   // Lektion: aktuelle Drehachsen der drei Regler und die fehlende Achse
-  for (let m = 0; m < 3; m++) { const l = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x888888 })); l.visible = false; scene.add(l); lessonL.push(l); }
-  missL = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xa020c8 })); missL.visible = false; scene.add(missL);
+  for (let m = 0; m < 3; m++) { const l = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x888888 })); l.visible = false; world.add(l); lessonL.push(l); }
+  missL = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xa020c8 })); missL.visible = false; world.add(missL);
   // Eigene Orbit-Steuerung
   const cv = renderer.domElement; let drag = null;
   cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
@@ -115,8 +177,9 @@ export const sceneReady = () => !!renderer;
 /** c: Teilmatrizen A->B, c2: B->C (oder null), Rt: Gesamtdrehung, pA: Punkt in A, pL: Punkt im letzten System.
     s: Zustand, kA: Animationsfaktor.
     opt (aus der Lektion): target = Ziellage (Matrix) oder null, ringAxes = Drehachsen der Ringe zeigen,
-    missingAxis = fehlende Achse im Gimbal Lock zeigen, targetFrameOnly = von der Ziellage nur die Achsen zeigen. */
-export function drawScene(c, c2, Rt, pA, pL, s, kA, opt = {}) {
+    missingAxis = fehlende Achse im Gimbal Lock zeigen, targetFrameOnly = von der Ziellage nur die Achsen zeigen.
+    sc (Szenario): { id, aviation, cam: {f, cx, cy, t}, robot: {T: [T_00..T_03], rows} }. */
+export function drawScene(c, c2, Rt, pA, pL, s, kA, opt = {}, sc = { id: "standard" }) {
   const chain = !!c2, angK = s.ang.map(a => a * kA);
   setM(objG, s.active ? Rt : I3());
   setM(frameB, c.R);
@@ -164,4 +227,48 @@ export function drawScene(c, c2, Rt, pA, pL, s, kA, opt = {}) {
   for (let k = 0; k <= 48; k++) { const t = th * k / 48; pts.push(V(u.map((v, j) => v * Math.cos(t) + w[j] * Math.sin(t)))); }
   arcL.geometry.setFromPoints(pts); axL.geometry.setFromPoints([V(ax.map(v => -v * 2.6)), V(ax.map(v => v * 2.6))]);
   arcL.visible = axL.visible = s.arc;
+  drawScenario(sc, Rt, pA, s);
+}
+
+const FLIP = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]; // 180° um x: Luftfahrt-Ansicht mit z nach unten
+
+/** Szenario: Objekt tauschen, Welt drehen, Kamera bzw. Roboterarm zeichnen. Die Mathematik bleibt dieselbe. */
+function drawScenario(sc, Rt, pA, s) {
+  const id = sc.id;
+  setM(world, id === "aircraft" && sc.aviation ? FLIP : I3());
+  objG.visible = id === "standard" || id === "camera";
+  planeUp.visible = id === "aircraft" && !sc.aviation;
+  planeDown.visible = id === "aircraft" && !!sc.aviation;
+  if (id === "aircraft") setM(sc.aviation ? planeDown : planeUp, Rt);
+  phoneG.visible = id === "imu"; if (id === "imu") setM(phoneG, Rt);
+  // Kamera: System B sitzt im Kamerazentrum t, nicht im Ursprung
+  camG.visible = rayL.visible = id === "camera";
+  if (id === "camera") {
+    const t = sc.cam.t, z = 1.1, k = sc.cam;
+    const corner = (u, v) => [(u - k.cx) / k.f * z, (v - k.cy) / k.f * z, z];
+    const C = [corner(0, 0), corner(IMAGE.w, 0), corner(IMAGE.w, IMAGE.h), corner(0, IMAGE.h)];
+    const seg = [];
+    C.forEach((p, i) => { seg.push([0, 0, 0], p, p, C[(i + 1) % 4]); });
+    seg.push(C[0].map((v, i) => (v + C[1][i]) / 2), [(C[0][0] + C[1][0]) / 2, C[0][1] - .18, z]); // Markierung: Bildoberkante (v = 0)
+    camLines.geometry.setFromPoints(seg.map(V));
+    setM(camG, Rt, t); setM(frameB, Rt, t);
+    rayL.geometry.setFromPoints([V(t), V(pA)]);
+    lnB.visible = false; arcL.visible = axL.visible = false;
+    mid1.visible = mid2.visible = false;
+  }
+  // Roboterarm: eigene Glieder statt Objekt und System B
+  robotG.visible = id === "robot";
+  if (id === "robot") {
+    const T = sc.robot.T, rows = sc.robot.rows, P = robotParts, o = i => transOf(T[i]), z = i => rotOf(T[i]).map(r => r[2]);
+    placeCyl(P.base, [0, 0, -.12], [0, 0, 0], .38);
+    for (let i = 0; i < 3; i++) {
+      const p0 = o(i), zi = z(i), p1 = p0.map((v, k) => v + rows[i].d * zi[k]);
+      placeCyl(P.joints[i], p0.map((v, k) => v - .22 * zi[k]), p0.map((v, k) => v + .22 * zi[k]), .13);
+      placeCyl(P.links[2 * i], p0, p1, .06);
+      placeCyl(P.links[2 * i + 1], p1, o(i + 1), .06);
+    }
+    P.frames.forEach((f, i) => setM(f, rotOf(T[i + 1]), o(i + 1)));
+    setM(P.endF, rotOf(T[3]), o(3));
+    [objG, frameB, frameC, mid1, mid2, mid3, mid4, pm, lnA, lnB, arcL, axL, ...rings.map(r => r.g)].forEach(x => (x.visible = false));
+  }
 }

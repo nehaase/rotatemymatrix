@@ -41,6 +41,24 @@ describe("Permalink", () => {
       expect(decodeState(bad), bad).not.toHaveProperty("quiz");
     }
   });
+  it("Szenario mit Parametern: Roboterarm und Kamera", () => {
+    const dh = [{ theta: 10, d: 1, a: 0, alpha: 90 }, { theta: -20, d: 0, a: 1.5, alpha: 0 }, { theta: 30, d: 0, a: 1, alpha: 0 }];
+    let d = decodeState(encodeState({ ...DEFAULT_STATE(), scn: "robot", dh }));
+    expect(d.scn).toBe("robot"); expect(d.dh).toEqual(dh); expect(d).not.toHaveProperty("cam");
+    const cam = { f: 450, cx: 300, cy: 250, t: [-4, 1, 0.5] };
+    d = decodeState(encodeState({ ...DEFAULT_STATE(), scn: "camera", cam }));
+    expect(d.scn).toBe("camera"); expect(d.cam).toEqual(cam);
+    d = decodeState(encodeState({ ...DEFAULT_STATE(), scn: "aircraft", av: true }));
+    expect(d.scn).toBe("aircraft"); expect(d.av).toBe(true);
+  });
+  it("Standardansicht schreibt keine Szenario-Parameter; ungültige werden ignoriert", () => {
+    const enc = encodeState(DEFAULT_STATE());
+    for (const k of ["sc=", "dh=", "cam=", "av="]) expect(enc).not.toContain(k);
+    expect(decodeState("#sc=mars")).toEqual({});
+    expect(decodeState("#dh=1,2,3")).toEqual({});
+    expect(decodeState("#cam=0,1,2,3,4,5")).toEqual({});   // f = 0 ist ungültig
+    expect(decodeState("#cam=a,1,2,3,4,5")).toEqual({});
+  });
   it("akzeptiert auch Folgen außerhalb des Menüs (z. B. XYX)", () => {
     expect(decodeState("o=XYX").order).toBe("XYX");
   });

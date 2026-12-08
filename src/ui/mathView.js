@@ -23,7 +23,7 @@ function productText(order, sym) {
 }
 export const modeName = extr => t(extr ? "settings.extrinsic" : "settings.intrinsic");
 
-export function drawMath(c, c2, Rt, pA, pB, pC) {
+export function drawMath(c, c2, Rt, pA, pB, pC, opts = {}) {
   const chain = !!c2, active = state.active, ang = state.ang.map(a => a * rt.kA), ang2 = state.ang2.map(a => a * rt.kA);
   const R = c.R, RT = tr(R), mid = state.order[1], proper = state.order[0] === state.order[2];
   const where = t(proper ? "math.lockProper" : "math.lockTB");
@@ -48,8 +48,9 @@ export function drawMath(c, c2, Rt, pA, pB, pC) {
     if (isLock(state.order, state.ang2)) h += `<div class="warn">${t("math.lockBC", { where })}</div>`;
   }
   const row = (lab, M, vin, vout) => `<div class="eq"><span>${lab}</span>${mat(M)}·${vec(vin)}=${vec(vout)}</div>`;
-  h += `<h2 style="margin-top:16px">${t("math.pointTitle")}</h2>`;
-  if (!chain) {
+  // Im Kameraszenario steht die Punktumrechnung (mit Translation) im Szenariobereich
+  if (!opts.hidePoint) h += `<h2 style="margin-top:16px">${t("math.pointTitle")}</h2>`;
+  if (opts.hidePoint) { /* nichts */ } else if (!chain) {
     h += `<p class="note">${t(active ? "math.pActive" : "math.pPassive")}</p>`;
     h += row("p<sub>A</sub> = R · p<sub>B</sub>", R, pB, pA) + row("p<sub>B</sub> = Rᵀ · p<sub>A</sub>", RT, pA, pB);
   } else if (active) {
