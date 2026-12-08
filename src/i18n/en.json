@@ -565,5 +565,69 @@
       "stop": "Pause",
       "legend": "<b>A</b> earth: x east, y north, z up (thin) · <b>B</b> device (bold) · marked in yellow: top edge of the device"
     }
+  },
+  "ws": {
+    "heading": "Worksheet",
+    "intro": "Creates a print-ready A4 page with tasks and a separate solutions page. It can also be saved as a PDF from the print dialog.",
+    "source": "Content",
+    "srcConfig": "Current setting",
+    "srcTasks": "Task set",
+    "count": "Number",
+    "seed": "Set no. (seed)",
+    "newSeed": "New number",
+    "withSolutions": "Append solutions page",
+    "make": "Create worksheet",
+    "imgAlt": "3D view of the orientation",
+    "noImage": "(3D view not available)",
+    "scenario": "Scenario",
+    "toolbar": "Worksheet",
+    "preview": "Preview: worksheet",
+    "print": "Print / save as PDF",
+    "close": "Close",
+    "printHint": "In the print dialog choose “Save as PDF”, paper size A4, margins “None” or “Default”, background graphics on.",
+    "name": "Name",
+    "date": "Date",
+    "conv": "Conventions: right-handed, z-axis up, right-hand rule, column vectors p′ = R·p. Columns of R = axes of the rotated frame in coordinates of the original frame. Extrinsic R = R₃·R₂·R₁, intrinsic R = R₁·R₂·R₃. Active p_A = R·p_B, passive p_B = Rᵀ·p_A.",
+    "footer": "Understanding Rotation Matrices · created on {date}",
+    "solutions": "Solutions",
+    "cfg": {
+      "title": "A rotation from three Euler angles",
+      "order": "Order: {order} ({mode})",
+      "angles": "Angles θ = ({ang})",
+      "angles2": "Chain A→B→C: frame C relative to B with φ = ({ang})",
+      "pointActive": "Point on the body with coordinates in frame {sys}: {p}",
+      "pointPassive": "Fixed point in space with coordinates in frame A: {p}",
+      "t1": "Write down the three elementary rotations with the given angles.",
+      "t2": "Compute the combined matrix with the factors in the correct order and check that det = 1.",
+      "tChain": "Compute the matrix R<sub>BC</sub> with the angles φ and from it R<sub>AC</sub> = R<sub>AB</sub> · R<sub>BC</sub>.",
+      "t3Active": "Compute the coordinates of the point in frame A.",
+      "t3Passive": "Compute the coordinates of the fixed point in the rotated frame.",
+      "t4": "Show that the combined matrix is orthogonal (RᵀR = I). What does this mean for its inverse?"
+    },
+    "robot": {
+      "title": "Robot arm: Denavit–Hartenberg",
+      "t1": "Write down the three joint matrices A₁, A₂, A₃ from the table.",
+      "t2": "Compute the overall transformation T₀₃ = A₁ · A₂ · A₃.",
+      "t3": "Read off the position and orientation of the end effector."
+    },
+    "cam": {
+      "title": "Pinhole camera: from world point to image point",
+      "t1": "Convert the point to camera coordinates: p<sub>C</sub> = R<sub>WC</sub>ᵀ · (p<sub>W</sub> − t). Also write down the extrinsic 4×4 matrix.",
+      "t2": "Compute the image coordinates u and v.",
+      "t3": "Does the point hit the image (640 × 480 pixels)?",
+      "inside": "Yes, the point lies in the image.",
+      "outside": "No, the point is in front of the camera but outside the image.",
+      "behind": "The point is behind the camera and is not imaged."
+    },
+    "task": {
+      "pose": "Give an order, a reading (extrinsic or intrinsic) and three angles that rotate the object from the starting orientation (B on A) into the orientation shown. Also write down the matrix.",
+      "matrix": "Give an order, a reading and three angles that produce exactly this matrix.",
+      "point": "B is rotated relative to A by R. A fixed point has the coordinates p<sub>A</sub> in A. Compute its coordinates p<sub>B</sub> in B.",
+      "recog": "Which of the four matrices rotates the object from the starting orientation into the orientation shown? Give a short reason."
+    },
+    "set": {
+      "title": "Exercises on rotation matrices",
+      "sub": "Task set no. {seed} · {type} · level {level} · {n} tasks"
+    }
   }
 }

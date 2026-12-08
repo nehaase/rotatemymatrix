@@ -565,5 +565,69 @@
       "stop": "Anhalten",
       "legend": "<b>A</b> Erde: x Osten, y Norden, z oben (dünn) · <b>B</b> Gerät (kräftig) · gelb markiert: Oberkante des Geräts"
     }
+  },
+  "ws": {
+    "heading": "Arbeitsblatt",
+    "intro": "Erstellt eine druckfertige Seite im A4-Format mit Aufgaben und getrennter Lösungsseite. Über den Druckdialog lässt sie sich auch als PDF speichern.",
+    "source": "Inhalt",
+    "srcConfig": "Aktuelle Einstellung",
+    "srcTasks": "Aufgabensatz",
+    "count": "Anzahl",
+    "seed": "Satz-Nr. (Seed)",
+    "newSeed": "Neue Nummer",
+    "withSolutions": "Lösungsseite anhängen",
+    "make": "Arbeitsblatt erstellen",
+    "imgAlt": "3D-Ansicht der Lage",
+    "noImage": "(3D-Ansicht nicht verfügbar)",
+    "scenario": "Szenario",
+    "toolbar": "Arbeitsblatt",
+    "preview": "Vorschau: Arbeitsblatt",
+    "print": "Drucken / als PDF speichern",
+    "close": "Schließen",
+    "printHint": "Im Druckdialog „Als PDF speichern“ wählen, Papierformat A4, Ränder „Keine“ oder „Standard“, Hintergrundgrafiken an.",
+    "name": "Name",
+    "date": "Datum",
+    "conv": "Konventionen: Rechtssystem, z-Achse oben, Rechte-Hand-Regel, Spaltenvektoren p′ = R·p. Spalten von R = Achsen des gedrehten Systems in Koordinaten des Ausgangssystems. Extrinsisch R = R₃·R₂·R₁, intrinsisch R = R₁·R₂·R₃. Aktiv p_A = R·p_B, passiv p_B = Rᵀ·p_A.",
+    "footer": "Rotationsmatrizen verstehen · erstellt am {date}",
+    "solutions": "Lösungen",
+    "cfg": {
+      "title": "Drehung aus drei Euler-Winkeln",
+      "order": "Reihenfolge: {order} ({mode})",
+      "angles": "Winkel θ = ({ang})",
+      "angles2": "Kette A→B→C: System C relativ zu B mit φ = ({ang})",
+      "pointActive": "Punkt am Körper mit Koordinaten im System {sys}: {p}",
+      "pointPassive": "Fester Punkt im Raum mit Koordinaten im System A: {p}",
+      "t1": "Stelle die drei Elementardrehungen mit den gegebenen Winkeln auf.",
+      "t2": "Berechne die Gesamtmatrix in der richtigen Reihenfolge der Faktoren und prüfe, dass det = 1 gilt.",
+      "tChain": "Berechne die Matrix R<sub>BC</sub> mit den Winkeln φ und daraus R<sub>AC</sub> = R<sub>AB</sub> · R<sub>BC</sub>.",
+      "t3Active": "Berechne die Koordinaten des Punktes im System A.",
+      "t3Passive": "Berechne die Koordinaten des festen Punktes im gedrehten System.",
+      "t4": "Zeige, dass die Gesamtmatrix orthogonal ist (RᵀR = I). Was bedeutet das für ihre Inverse?"
+    },
+    "robot": {
+      "title": "Roboterarm: Denavit-Hartenberg",
+      "t1": "Stelle die drei Gelenkmatrizen A₁, A₂, A₃ aus der Tabelle auf.",
+      "t2": "Berechne die Gesamttransformation T₀₃ = A₁ · A₂ · A₃.",
+      "t3": "Lies Position und Orientierung des Endeffektors ab."
+    },
+    "cam": {
+      "title": "Lochkamera: vom Weltpunkt zum Bildpunkt",
+      "t1": "Rechne den Punkt in Kamerakoordinaten um: p<sub>C</sub> = R<sub>WC</sub>ᵀ · (p<sub>W</sub> − t). Stelle auch die extrinsische 4×4-Matrix auf.",
+      "t2": "Berechne die Bildkoordinaten u und v.",
+      "t3": "Trifft der Punkt das Bild (640 × 480 Pixel)?",
+      "inside": "Ja, der Punkt liegt im Bild.",
+      "outside": "Nein, der Punkt liegt vor der Kamera, aber außerhalb des Bildes.",
+      "behind": "Der Punkt liegt hinter der Kamera und wird nicht abgebildet."
+    },
+    "task": {
+      "pose": "Gib eine Reihenfolge, eine Lesart (extrinsisch oder intrinsisch) und drei Winkel an, die das Objekt aus der Ausgangslage (B liegt auf A) in die abgebildete Lage drehen. Stelle auch die Matrix auf.",
+      "matrix": "Gib eine Reihenfolge, eine Lesart und drei Winkel an, die genau diese Matrix erzeugen.",
+      "point": "B ist gegenüber A um R gedreht. Ein fester Punkt hat in A die Koordinaten p<sub>A</sub>. Berechne seine Koordinaten p<sub>B</sub> in B.",
+      "recog": "Welche der vier Matrizen dreht das Objekt aus der Ausgangslage in die abgebildete Lage? Begründe kurz."
+    },
+    "set": {
+      "title": "Übungsaufgaben zu Rotationsmatrizen",
+      "sub": "Aufgabensatz Nr. {seed} · {type} · Stufe {level} · {n} Aufgaben"
+    }
   }
 }

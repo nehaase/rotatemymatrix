@@ -2,7 +2,7 @@
 import { compose, orthonormalize } from "../math/rotation.js";
 import { computeFrames } from "../math/frames.js";
 import { ORDERS, eulerSolutions, pickNearest, gimbalSeq, isLock, reverseOrder } from "../math/euler.js";
-import { initScene, drawScene, sceneReady } from "../render/scene.js";
+import { initScene, drawScene, sceneReady, capture } from "../render/scene.js";
 import { createLessonEngine } from "../lessons/engine.js";
 import { LESSONS } from "../lessons/catalog.js";
 import { state, rt, md, $ } from "./state.js";
@@ -13,6 +13,7 @@ import { createQuiz } from "./quiz.js";
 import { buildEditor, setEditorLock, relabelEditor, readDraft, writeDraft, validateDraft, syncEditor } from "./editor.js";
 import { exportText, copyText } from "./export.js";
 import { createScenarios } from "./scenarios.js";
+import { createWorksheet } from "./worksheet.js";
 import { encodeState, decodeState } from "./permalink.js";
 import { t, setLang, getLang, LANGS, resolveLang, loadStoredLang, storeLang, applyStatic } from "../i18n/index.js";
 
@@ -117,6 +118,14 @@ const lessons = createLessonEngine({ update, syncRows, buildRows, stopAnim, setA
 const quiz = createQuiz({ update, setAll, setEditorLock, leaveLesson: () => { lessons.leave(); scenarios.toStandard(); }, tolerance: () => lessons.tolerance() });
 // Szenarien: Lektion und Übung laufen nur in der Standardansicht (s. Phase-5-Entscheidung)
 const scenarios = createScenarios({ update, setAll, syncRows, buildRows, leaveLesson: () => lessons.leave(), endQuiz: () => quiz.end() });
+/** Bilder für das Arbeitsblatt: aktuelle Ansicht bzw. eine vorgegebene Lage (danach stellt update() die Szene wieder her). */
+function captureState(s) {
+  if (!sceneReady()) return null;
+  const fr = computeFrames(s);
+  drawScene(fr.c, null, fr.Rt, fr.pA, fr.pL, s, 1, {}, { id: "standard" });
+  return capture();
+}
+const worksheet = createWorksheet({ update, captureState, captureCurrent: () => (sceneReady() ? capture() : null) });
 
 const PRE = {
   z90: { order: "XYZ", ang: [0, 0, 90], p: [1, 0, 0], last: 2, lastG: 0, chain: false, extr: true },
@@ -139,6 +148,7 @@ function applyLang(l, persist) {
   lessons.render();
   quiz.render();
   scenarios.render();
+  worksheet.render();
 }
 
 export function init() {
@@ -188,6 +198,10 @@ export function init() {
   $("#scnSec").addEventListener("click", e => scenarios.onClick(e));
   $("#scnSec").addEventListener("input", e => scenarios.onInput(e));
   $("#scnSec").addEventListener("change", e => { if (e.target.id === "scnSel") scenarios.onInput(e); });
+  // Arbeitsblatt
+  $("#wsSec").addEventListener("click", e => worksheet.onClick(e));
+  $("#worksheet").addEventListener("click", e => worksheet.onSheetClick(e));
+  document.addEventListener("keydown", e => worksheet.onKey(e));
   // Übungsmodus
   $("#quizSec").addEventListener("click", e => quiz.handle(e));
   $("#quizSec").addEventListener("change", e => quiz.onChange(e));

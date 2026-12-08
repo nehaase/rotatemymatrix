@@ -122,6 +122,22 @@
       <p class="note" style="margin-top:0" data-i18n="export.linkNote"></p>
     </section>
 
+    <section id="wsSec">
+      <h2 data-i18n="ws.heading"></h2>
+      <p class="note" style="margin-top:0" data-i18n="ws.intro"></p>
+      <div class="row" style="margin-top:10px"><span class="lbl" data-i18n="ws.source"></span>
+        <div class="seg" id="wsSource" role="group" data-i18n-aria="ws.source"><button data-src="config" data-i18n="ws.srcConfig"></button><button data-src="tasks" data-i18n="ws.srcTasks"></button></div></div>
+      <div id="wsTaskOpts" hidden>
+        <div class="row"><label class="lbl" for="wsType" data-i18n="quiz.typeLabel"></label><select id="wsType"></select></div>
+        <div class="row"><label class="lbl" for="wsLevel" data-i18n="quiz.levelLabel"></label><select id="wsLevel"></select></div>
+        <div class="row"><label class="lbl" for="wsCount" data-i18n="ws.count"></label><select id="wsCount"></select></div>
+        <div class="row"><label class="lbl" for="wsSeed" data-i18n="ws.seed"></label><input type="number" id="wsSeed" min="0" max="4294967295" step="1" class="linkbox">
+          <button class="btn" id="wsNewSeed" data-i18n="ws.newSeed"></button></div>
+      </div>
+      <div class="row"><label class="chk"><input type="checkbox" id="wsSol" checked> <span data-i18n="ws.withSolutions"></span></label></div>
+      <div class="row"><button class="btn" id="wsMake" data-i18n="ws.make"></button></div>
+    </section>
+
     <details><summary data-i18n="explain.summary"></summary>
       <p data-i18n-html="explain.activePassive"></p>
       <p data-i18n-html="explain.intrExtr"></p>
@@ -133,6 +149,7 @@
     </details>
   </aside>
 </main>
+<div id="worksheet" hidden role="dialog" aria-modal="true" aria-labelledby="wsTitle"></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

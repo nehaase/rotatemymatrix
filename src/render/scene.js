@@ -165,14 +165,29 @@ export function initScene(view) {
   cv.addEventListener("pointerup", () => { drag = null; cv.style.cursor = "grab"; });
   cv.addEventListener("wheel", e => { e.preventDefault(); dist = Math.max(4, Math.min(20, dist * Math.exp(e.deltaY * .001))); }, { passive: false });
   new ResizeObserver(() => { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }).observe(view);
-  (function loop() {
-    cam.position.set(dist * Math.cos(el) * Math.cos(az), dist * Math.cos(el) * Math.sin(az), dist * Math.sin(el));
-    cam.lookAt(0, 0, 0); renderer.render(scene, cam); requestAnimationFrame(loop);
-  })();
+  (function loop() { placeCamera(); renderer.render(scene, cam); requestAnimationFrame(loop); })();
   return true;
 }
 
 export const sceneReady = () => !!renderer;
+
+function placeCamera() {
+  cam.position.set(dist * Math.cos(el) * Math.cos(az), dist * Math.cos(el) * Math.sin(az), dist * Math.sin(el));
+  cam.lookAt(0, 0, 0);
+}
+/** Aktuelle Szene als PNG (Data-URL) in fester Größe, z. B. für das Arbeitsblatt. Hintergrund transparent.
+    Liefert null ohne WebGL. Die Größe des sichtbaren Canvas wird danach wiederhergestellt. */
+export function capture(w = 900, h = 675) {
+  if (!renderer) return null;
+  const size = renderer.getSize(new THREE.Vector2()), aspect = cam.aspect;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  placeCamera(); renderer.render(scene, cam);
+  let url = null;
+  try { url = renderer.domElement.toDataURL("image/png"); } catch (e) { /* z. B. Kontext verloren */ }
+  renderer.setSize(size.x, size.y, false); cam.aspect = aspect; cam.updateProjectionMatrix();
+  placeCamera(); renderer.render(scene, cam);
+  return url;
+}
 
 /** c: Teilmatrizen A->B, c2: B->C (oder null), Rt: Gesamtdrehung, pA: Punkt in A, pL: Punkt im letzten System.
     s: Zustand, kA: Animationsfaktor.

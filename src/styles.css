@@ -106,3 +106,43 @@ table.dh input{width:76px;text-align:right}
 .camimg{margin:10px 0 0;max-width:100%}
 .camimg svg{display:block;width:100%;max-width:480px;height:auto;aspect-ratio:4/3}
 .camimg figcaption{margin-top:6px}
+/* Arbeitsblatt: Vorschau auf dem Bildschirm (Papier immer hell), Druck auf A4 */
+#worksheet{position:fixed;inset:0;z-index:50;overflow:auto;background:rgba(20,26,34,.72);padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+html.ws-open body{overflow:hidden}
+.ws-toolbar{max-width:210mm;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.ws-toolbar h2{margin:0;flex:1 1 100%;font-size:16px}
+.ws-toolbar .note{flex:1 1 100%;margin:0}
+.ws-page{box-sizing:border-box;width:210mm;max-width:100%;min-height:297mm;margin:0 auto 16px;padding:16mm 15mm;background:#fff;color:#111;font:11pt/1.45 "Schibsted Grotesk",system-ui,sans-serif;box-shadow:0 4px 24px rgba(0,0,0,.35);color-scheme:light;display:flex;flex-direction:column}
+.ws-page h1{font-size:17pt;margin:0}
+.ws-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:1.5px solid #111;padding-bottom:6px;margin-bottom:6px;flex-wrap:wrap}
+.ws-sub{margin:2px 0 0;color:#444;font-size:10pt}
+.ws-fields{display:flex;flex-direction:column;gap:6px;font-size:10pt;min-width:60mm}
+.ws-fields i{display:inline-block;width:42mm;border-bottom:1px solid #111;margin-left:4px}
+.ws-conv{font-size:9pt;color:#444;margin:0 0 8px}
+.ws-page .ws-tasks{padding-left:6mm;margin:6px 0}
+.ws-page .ws-task{margin:0 0 5mm;break-inside:avoid}
+.ws-kind{font-weight:600;margin:0 0 2px}
+.ws-space{border:1px dashed #bbb;border-radius:4px;margin-top:3mm}
+.ws-img{display:block;width:85mm;max-width:100%;height:auto;margin:3mm 0;border:1px solid #ddd;border-radius:4px}
+.ws-img.wide{width:120mm}
+.ws-math{overflow-x:auto;max-width:100%;margin:2mm 0}
+.ws-math .katex-display{margin:.3em 0;text-align:left}
+.ws-page .katex{font-size:1.02em}
+.ws-page .katex-display > .katex{text-align:left}
+.ws-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:3mm 8mm;margin:2mm 0}
+.ws-opts > div{display:flex;align-items:center;gap:3mm}
+.ws-note{color:#555;font-size:9.5pt}
+.ws-given{margin:4px 0 0;padding-left:5mm}
+.ws-table{border-collapse:collapse;margin:3mm 0}
+.ws-table th,.ws-table td{border:1px solid #999;padding:1.5mm 3mm;text-align:center}
+.ws-foot{margin-top:auto;padding-top:4mm;font-size:8.5pt;color:#666;border-top:1px solid #ccc}
+@page{size:A4;margin:0}
+@media print{
+  html.ws-open #app,html.ws-open .ws-toolbar{display:none !important}
+  html.ws-open,html.ws-open body{background:#fff !important;overflow:visible}
+  html.ws-open #worksheet{position:static;overflow:visible;background:none;padding:0}
+  .ws-page{box-shadow:none;margin:0;width:210mm;min-height:296mm;break-after:page}
+  .ws-page:last-child{break-after:auto}
+  .ws-solutions{break-before:page}
+  .ws-math{overflow:visible}
+}
