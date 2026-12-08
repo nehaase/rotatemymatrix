@@ -29,6 +29,7 @@ Interaktives Lernwerkzeug im Browser, das Rotationsmatrizen und Koordinatensyste
 - **Geführte Lektionen** (acht Stück): Eine Achse, Matrix lesen, Nichtkommutativität, Aktiv und passiv, Intrinsisch und extrinsisch, Punkt umrechnen, Gimbal Lock, Kette A→B→C. Jeder Schritt prüft sein Ziel automatisch und gibt Rückmeldung; Tipp und „Lösung zeigen“ helfen weiter.
 - **Lageaufgaben** („Bringe das Objekt in diese Lage“): Die Ziellage erscheint halbtransparent, geprüft wird der Drehwinkel zwischen Ist- und Ziellage (Toleranz einstellbar, Standard 3°), nicht die Gleichheit der Winkel. Jede Winkelkombination, die dieselbe Lage ergibt, zählt.
 - **Lernfortschritt** pro Lektion im Browser gespeichert, mit Übersicht der erledigten Lektionen
+- **Üben** mit Zufallsaufgaben: Lage erreichen, Matrix erzeugen, Punkt umrechnen, Matrix erkennen (oder gemischt), in drei Stufen (eine Achse; zwei Achsen mit 90°-Schritten; beliebige Winkel). Jede Aufgabe hat eine Nummer (Seed) und steht im Link (`q=Typ,Stufe,Seed`), lässt sich also genau wiederholen. Anzeige von Versuchen, Fehlern, Zeit und Serie; drei gestufte Tipps; nach dem Lösen eine Musterlösung mit Rechenweg. Geprüft wird über die Matrix: Jede Reihenfolge und jeder Winkelsatz mit derselben Matrix zählt.
 - **Export** der Matrix als NumPy, MATLAB, LaTeX oder Text und **Link** zur aktuellen Einstellung
 
 ## Konventionen
@@ -65,9 +66,11 @@ src/math/           reine Mathematik, ohne DOM und ohne three.js
   gimbal.js           Achsen und Stellungen der Kardanringe, Beweglichkeit
   compare.js          Drehwinkel zwischen zwei Lagen, Punkt- und Vektorvergleich
   frames.js           Einstellungen -> alle Matrizen und Punktkoordinaten
+  random.js           Zufall mit Seed (reproduzierbar)
+  quiz.js             Übungsaufgaben erzeugen und prüfen
   selftest.js         Selbsttest, der im Panel angezeigt wird
 src/render/scene.js three.js-Szene: zeichnet nur, setzt die Matrizen aus src/math direkt
-src/ui/             Panel und Steuerung (Zustand, Anzeige, Matrix-Editor, Export, Permalink)
+src/ui/             Panel und Steuerung (Zustand, Anzeige, Matrix-Editor, Export, Permalink, Übungsmodus)
 src/lessons/        Lektionssystem (engine.js), Lektionen (catalog.js, gimbalLock.js), Fortschritt (progress.js)
 src/i18n/           Zweisprachigkeit: de.json, en.json und t() zum Nachschlagen
 test/               Vitest-Tests für src/math und den Permalink
