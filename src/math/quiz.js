@@ -82,6 +82,16 @@ export function generateTask(type, level, seed) {
   return task;
 }
 
+/** Aufgabensatz für ein Arbeitsblatt: n Aufgaben aus einem Seed. Bei type "mix" kommen die Typen reihum dran
+    (Startpunkt aus dem Seed), damit jeder Typ vorkommt. Gleicher Seed -> gleicher Satz. */
+export function taskSet(seed, n, type, level) {
+  const r = rng(seed), offset = Math.floor(r() * TYPES.length);
+  return Array.from({ length: n }, (_, i) => {
+    const s = Math.floor(r() * 0xffffffff);
+    return generateTask(type === "mix" ? TYPES[(offset + i) % TYPES.length] : type, level, s);
+  });
+}
+
 /** Lage/Matrix: Abweichung in Grad, ok bei ≤ tol. */
 export function checkRotation(Rcur, task, tolDeg) {
   const dev = rotationAngle(Rcur, task.R) / DEG;

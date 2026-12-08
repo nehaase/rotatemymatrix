@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "katex": "0.19.1",
     "three": "0.128.0"
   },
   "devDependencies": {
