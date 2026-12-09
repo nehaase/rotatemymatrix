@@ -37,9 +37,6 @@ const INFO = {
   camera: () => [t("scn.camera.conv")],
   imu: () => [t("scn.imu.conv")]
 };
-const SEEN = "rmm-scn-seen";
-const seen = () => { try { const v = JSON.parse(localStorage.getItem(SEEN)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-const markSeen = s => { try { localStorage.setItem(SEEN, JSON.stringify([...new Set([...seen(), s])])); } catch (e) { /* ohne Speicher: Info öffnet sich in jeder Sitzung einmal */ } };
 const COL = { theta: () => t("scn.robot.col.theta"), d: () => t("scn.robot.col.d"), a: () => t("scn.robot.col.a"), alpha: () => t("scn.robot.col.alpha") };
 const clone = o => JSON.parse(JSON.stringify(o));
 const fx = (x, n = 3) => (Math.abs(x) < 0.5 * 10 ** -n ? 0 : x).toFixed(n);
@@ -52,7 +49,6 @@ export function createScenarios(app) {
   const imu = { mode: "off", last: null, raf: 0, t0: 0, listener: null, timer: 0, perm: null };
   const id = () => state.scn;
   // Beschreibung und Konventionen des Szenarios: zugeklappt hinter dem Info-Button (#scnInfoBtn).
-  // Beim ersten Besuch eines Szenarios öffnen sie sich einmal von selbst (gemerkt in localStorage).
   let infoOpen = false;
 
   /* ---------- Festlegungen je Szenario ---------- */
@@ -179,16 +175,20 @@ export function createScenarios(app) {
     if (s === "imu") {
       const status = imu.mode === "sensor" ? t("scn.imu.stSensor") : imu.mode === "sim" ? t("scn.imu.stSim") : imu.mode === "waiting" ? t("scn.imu.stWaiting") : t("scn.imu.stOff");
       const why = imu.perm === "insecure" ? t("scn.imu.whyInsecure") : imu.perm === "none" ? t("scn.imu.whyNone") : imu.perm === "denied" ? t("scn.imu.whyDenied") : imu.perm === "ask" ? t("scn.imu.whyAsk") : "";
-      h += `<p class="lgoal" role="status" style="margin-top:0">${status}</p>${why ? `<p class="note">${why}</p>` : ""}
-        <div class="lnav">${needsPermission() && imu.perm !== "granted" ? `<button class="btn" data-scn="imuPerm">${t("scn.imu.allow")}</button>` : ""}
-        ${hasApi() && secure() && (!needsPermission() || imu.perm === "granted") && imu.mode !== "sensor" ? `<button class="btn" data-scn="imuSensor">${t("scn.imu.sensor")}</button>` : ""}
-        ${imu.mode !== "sim" ? `<button class="btn" data-scn="imuSim">${t("scn.imu.sim")}</button>` : ""}
-        ${imu.mode !== "off" ? `<button class="btn" data-scn="imuStop">${t("scn.imu.stop")}</button>` : ""}</div>`;
+      // Feste Umschaltung Sensor | Simulation | Pause: die Buttons bleiben immer an ihrem Platz, der aktive ist markiert.
+      // „Sensor“ fragt auf iOS bei Bedarf erst nach der Erlaubnis; ohne Sensor oder ohne HTTPS ist er gesperrt.
+      const cur = imu.mode === "waiting" ? "sensor" : imu.mode;
+      const seg = (v, label, dis = false) => `<button data-imu="${v}" aria-pressed="${cur === v}"${dis ? " disabled" : ""}>${label}</button>`;
+      h += `<div class="row"><span class="lbl">${t("scn.imu.source")}</span><div class="seg" role="group" aria-label="${t("scn.imu.source")}">
+          ${seg("sensor", t("scn.imu.modeSensor"), !hasApi() || !secure())}${seg("sim", t("scn.imu.modeSim"))}${seg("off", t("scn.imu.modeOff"))}</div></div>
+        <p class="lgoal" role="status" style="margin-top:0">${status}</p>${why ? `<p class="note">${why}</p>` : ""}`;
     }
+    // Neu zeichnen ohne Fokusverlust (Tastaturbedienung der Umschalter)
+    const f = document.activeElement, keep = f && el.contains(f) ? (f.dataset.imu ? `[data-imu="${f.dataset.imu}"]` : f.dataset.av ? `[data-av="${f.dataset.av}"]` : null) : null;
     el.innerHTML = h;
+    if (keep) el.querySelector(keep)?.focus();
   }
   function render() {
-    if (!seen().includes(id())) { infoOpen = true; markSeen(id()); }
     const sel = $("#scnSel");
     if (sel) { sel.innerHTML = SCENARIOS.map(s => `<option value="${s}"${s === id() ? " selected" : ""}>${NAME[s]()}</option>`).join(""); }
     $("#panel").dataset.scn = id();
@@ -205,7 +205,7 @@ export function createScenarios(app) {
     if (s === "robot") {
       const fk = robot();
       h += `<h3 class="ltitle">${t("scn.robot.single")}</h3>`;
-      fk.A.forEach((A, i) => { const r = state.dh[i]; h += `<div class="eq"><span>A<sub>${i + 1}</sub> = Rot<sub>z</sub>(${deg(r.theta)})·Trans<sub>z</sub>(${fx(r.d, 2)})·Trans<sub>x</sub>(${fx(r.a, 2)})·Rot<sub>x</sub>(${deg(r.alpha)}) =</span>${mat4(A)}</div>`; });
+      fk.A.forEach((A, i) => { const r = state.dh[i]; h += `<div class="eq"><span>A<sub>${i + 1}</sub> = Rot<sub>z</sub>(${deg(r.theta)})·<wbr>Trans<sub>z</sub>(${fx(r.d, 2)})·<wbr>Trans<sub>x</sub>(${fx(r.a, 2)})·<wbr>Rot<sub>x</sub>(${deg(r.alpha)}) =</span>${mat4(A)}</div>`; });
       h += `<h3 class="ltitle">${t("scn.robot.total")}</h3><div class="eq"><span>T<sub>03</sub> = A<sub>1</sub>·A<sub>2</sub>·A<sub>3</sub> =</span>${mat4(fk.end)}</div>
         <p class="note">${t("scn.robot.totalNote")}</p>
         <h3 class="ltitle">${t("scn.robot.end")}</h3>
@@ -273,10 +273,10 @@ export function createScenarios(app) {
     const k = b.dataset.scn;
     if (k === "dhReset") { state.dh = clone(DEFAULT_DH); renderStatic(); app.update(); }
     if (k === "camReset") { state.cam = clone(DEFAULT_CAM); renderStatic(); app.update(); }
-    if (k === "imuPerm") requestSensor();
-    if (k === "imuSensor") startSensor();
-    if (k === "imuSim") startSim();
-    if (k === "imuStop") stopImu();
+    const m = b.dataset.imu;
+    if (m === "sensor" && imu.mode !== "sensor" && imu.mode !== "waiting") { if (needsPermission() && imu.perm !== "granted") requestSensor(); else startSensor(); }
+    if (m === "sim" && imu.mode !== "sim") startSim();
+    if (m === "off") stopImu();
   }
   function onInput(e) {
     const el = e.target;

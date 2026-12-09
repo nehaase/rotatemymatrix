@@ -566,12 +566,12 @@
       "whyInsecure": "Sensor data is only available over HTTPS. This page was not loaded securely (e.g. as a local file), so a simulation is running.",
       "whyNone": "This device provides no orientation data (e.g. a desktop computer), so a simulation is running.",
       "whyDenied": "Access to the orientation sensor was not allowed.",
-      "whyAsk": "On this device, access to the orientation sensor has to be allowed first. Until then a simulation is running.",
-      "allow": "Allow sensor",
-      "sensor": "Use sensor",
-      "sim": "Start simulation",
-      "stop": "Pause",
-      "legend": "<b>A</b> earth: x east, y north, z up (thin) · <b>B</b> device (bold) · marked in yellow: top edge of the device"
+      "whyAsk": "On this device, access to the orientation sensor has to be allowed first: tap “Sensor”. Until then a simulation is running.",
+      "legend": "<b>A</b> earth: x east, y north, z up (thin) · <b>B</b> device (bold) · marked in yellow: top edge of the device",
+      "source": "Source",
+      "modeSensor": "Sensor",
+      "modeSim": "Simulation",
+      "modeOff": "Pause"
     }
   },
   "ws": {

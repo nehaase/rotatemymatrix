@@ -40,6 +40,8 @@ textarea.code{width:100%;font:12px/1.5 "JetBrains Mono",ui-monospace,monospace;c
 .mat i{font-style:normal}
 .c0{color:var(--x)}.c1{color:var(--y)}.c2{color:var(--z)}
 .eq{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0}
+.eq>span{min-width:0;overflow-wrap:anywhere}
+#panel{min-width:0}
 .chk{font-size:13px}.chk.ok{color:var(--ok)}
 .checks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
@@ -76,7 +78,8 @@ details p,details li{color:var(--mute);margin:6px 0}
 #learnSlot>section,#lessonSec,#quizSec{scroll-margin-top:calc(var(--tabs-top,0px) + 48px)}
 details.conv{margin:12px 0 4px}
 @media (max-width:900px){
-  #app{grid-template-columns:1fr}
+  /* minmax(0,…): breite Inhalte dürfen die Spalte nicht über die Bildschirmbreite hinaus aufweiten */
+  #app{grid-template-columns:minmax(0,1fr)}
   /* 3D-Ansicht bleibt oben stehen, damit man beim Bedienen das Objekt sieht */
   #view{position:sticky;top:0;z-index:5;height:42vh;height:42svh;min-height:200px;background:var(--bg);border-bottom:1px solid var(--line)}
   :root{--tabs-top:max(200px,42svh)}
@@ -123,15 +126,20 @@ details.conv{margin:12px 0 4px}
 .seg button:disabled{cursor:not-allowed}
 .mat.m4{grid-template-columns:repeat(4,auto)}
 .scroll{overflow-x:auto;max-width:100%}
-table.dh{border-collapse:collapse;margin:8px 0;font-size:13px}
+/* DH-Tabelle passt in die Panelbreite: Spalten teilen sich den Platz, Eingaben schrumpfen mit */
+table.dh{border-collapse:collapse;margin:8px 0;font-size:13px;width:100%;max-width:420px;table-layout:fixed}
+table.dh th:first-child{width:3.2em}
 table.dh th,table.dh td{padding:3px 6px;text-align:center;border-bottom:1px solid var(--line)}
-table.dh input{width:76px;text-align:right}
+table.dh input{width:100%;min-width:0;text-align:right}
 #scnStatic .arow{grid-template-columns:40px 1fr 70px}
 /* Szenario-Info: Beschreibung und Konventionen, zugeklappt hinter #scnInfoBtn */
 .scninfo{background:var(--bg);border-radius:8px;padding:4px 12px;margin:0 0 10px;color:var(--mute);font-size:13px}
 .scninfo[hidden]{display:none}
 .scninfo p{margin:8px 0}
-button.btn.icon{display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;color:var(--mute)}
+.lbl.blk{display:block;margin-bottom:6px}
+.row.scnpick{flex-wrap:nowrap;gap:8px}
+.row.scnpick select{flex:0 1 auto;min-width:0;max-width:100%}
+button.btn.icon{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;color:var(--mute)}
 button.btn.icon[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
 .camimg{margin:10px 0 0;max-width:100%}
 .camimg svg{display:block;width:100%;max-width:480px;height:auto;aspect-ratio:4/3}

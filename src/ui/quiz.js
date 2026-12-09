@@ -202,7 +202,7 @@ export function createQuiz(app) {
     }
     h += `<div class="lnav"><button class="btn" data-q="check" ${done ? "disabled" : ""}>${t("quiz.check")}</button>
       <button class="btn" data-q="hint" ${done || ts.hints >= HINTS ? "disabled" : ""}>${t("quiz.hint.button", { n: ts.hints, total: HINTS })}</button>
-      ${done ? "" : `<button class="btn" data-q="reveal">${t("quiz.reveal")}</button>`}</div>`;
+      <button class="btn" data-q="reveal" ${done ? "disabled" : ""}>${t("quiz.reveal")}</button></div>`;
     h += `<p id="qfb" class="lgoal ${ts.fbClass}" role="status">${ts.fb || ""}</p>`;
     if (ts.hints) h += `<ol class="qlist">${Array.from({ length: ts.hints }, (_, k) => `<li>${hintText(k)}</li>`).join("")}</ol>`;
     if (done) h += `<div class="qsol">${solutionHtml()}</div>`;

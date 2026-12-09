@@ -9,7 +9,7 @@ Interaktives Lernwerkzeug im Browser, das Rotationsmatrizen und Koordinatensyste
 
 ## Funktionen
 
-**Aufbau der Oberfläche:** Das Panel hat vier Reiter: **Drehen** (Konventionen zugeklappt, Szenario, Einstellungen, Winkel, Matrizen), **Werkzeuge** (Euler-Rückrechnung, Matrix-Editor, Export und Link, Arbeitsblatt), **Lernen** (Lektionen, Übungsmodus) und **Info** (Erklärungen). Eine laufende Lektion oder Übungsaufgabe erscheint im Reiter „Drehen“ zwischen Winkeln und Matrizen, damit Aufgabe, Regler und Matrix zusammen sichtbar sind. Auf dem Handy bleiben 3D-Ansicht und Reiterleiste oben stehen. Der gewählte Reiter wird im Browser gemerkt. Beschreibung und Konventionen eines Szenarios liegen hinter dem ⓘ-Button neben der Auswahl; beim ersten Besuch eines Szenarios öffnen sie sich einmal von selbst.
+**Aufbau der Oberfläche:** Das Panel hat vier Reiter: **Drehen** (Konventionen zugeklappt, Szenario, Einstellungen, Winkel, Matrizen), **Werkzeuge** (Euler-Rückrechnung, Matrix-Editor, Export und Link, Arbeitsblatt), **Lernen** (Lektionen, Übungsmodus) und **Info** (Erklärungen). Eine laufende Lektion oder Übungsaufgabe erscheint im Reiter „Drehen“ zwischen Winkeln und Matrizen, damit Aufgabe, Regler und Matrix zusammen sichtbar sind. Auf dem Handy bleiben 3D-Ansicht und Reiterleiste oben stehen. Der gewählte Reiter wird im Browser gemerkt. Beschreibung und Konventionen eines Szenarios liegen zugeklappt hinter dem ⓘ-Button neben der Auswahl.
 
 **Grundlagen**
 - Zweisprachig (Deutsch/Englisch) mit Umschalter im Kopf; Wahl wird im Link und im Browser gespeichert, beim ersten Besuch gilt die Browsersprache

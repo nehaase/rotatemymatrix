@@ -566,12 +566,12 @@
       "whyInsecure": "Sensordaten gibt es nur über HTTPS. Diese Seite ist nicht sicher geladen (z. B. als lokale Datei), deshalb läuft eine Simulation.",
       "whyNone": "Dieses Gerät liefert keine Lagedaten (z. B. ein Desktop-Rechner), deshalb läuft eine Simulation.",
       "whyDenied": "Der Zugriff auf den Lagesensor wurde nicht erlaubt.",
-      "whyAsk": "Auf diesem Gerät muss der Zugriff auf den Lagesensor erst erlaubt werden. Bis dahin läuft eine Simulation.",
-      "allow": "Sensor erlauben",
-      "sensor": "Sensor verwenden",
-      "sim": "Simulation starten",
-      "stop": "Anhalten",
-      "legend": "<b>A</b> Erde: x Osten, y Norden, z oben (dünn) · <b>B</b> Gerät (kräftig) · gelb markiert: Oberkante des Geräts"
+      "whyAsk": "Auf diesem Gerät muss der Zugriff auf den Lagesensor erst erlaubt werden: „Sensor“ antippen. Bis dahin läuft eine Simulation.",
+      "legend": "<b>A</b> Erde: x Osten, y Norden, z oben (dünn) · <b>B</b> Gerät (kräftig) · gelb markiert: Oberkante des Geräts",
+      "source": "Quelle",
+      "modeSensor": "Sensor",
+      "modeSim": "Simulation",
+      "modeOff": "Pause"
     }
   },
   "ws": {
