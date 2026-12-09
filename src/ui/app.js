@@ -196,8 +196,8 @@ export function init() {
   $("#lessonSec").addEventListener("change", e => { if (e.target.id === "ltol") lessons.onTolerance(e.target.value); });
   // Szenarien
   $("#scnSec").addEventListener("click", e => scenarios.onClick(e));
+  // "input" kommt auch beim <select>; ein zusätzlicher "change"-Handler würde jeden Szenariowechsel doppelt ausführen.
   $("#scnSec").addEventListener("input", e => scenarios.onInput(e));
-  $("#scnSec").addEventListener("change", e => { if (e.target.id === "scnSel") scenarios.onInput(e); });
   // Arbeitsblatt
   $("#wsSec").addEventListener("click", e => worksheet.onClick(e));
   $("#worksheet").addEventListener("click", e => worksheet.onSheetClick(e));
