@@ -488,6 +488,7 @@
   "scn": {
     "heading": "Scenario",
     "label": "Application",
+    "info": "About this scenario",
     "locked": "Fixed by the selected scenario",
     "standard": {
       "name": "Standard (pure rotation)",

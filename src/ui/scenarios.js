@@ -30,6 +30,16 @@ const LEGEND = {
   standard: () => t("legend"), aircraft: () => t("scn.aircraft.legend"), robot: () => t("scn.robot.legend"),
   camera: () => t("scn.camera.legend"), imu: () => t("scn.imu.legend")
 };
+/** Weitere Absätze im Info-Kasten (Konventionen des Szenarios), nach der Beschreibung. */
+const INFO = {
+  aircraft: () => [t("scn.aircraft.noteStd"), t("scn.aircraft.map")],
+  robot: () => [t("scn.robot.conv")],
+  camera: () => [t("scn.camera.conv")],
+  imu: () => [t("scn.imu.conv")]
+};
+const SEEN = "rmm-scn-seen";
+const seen = () => { try { const v = JSON.parse(localStorage.getItem(SEEN)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+const markSeen = s => { try { localStorage.setItem(SEEN, JSON.stringify([...new Set([...seen(), s])])); } catch (e) { /* ohne Speicher: Info öffnet sich in jeder Sitzung einmal */ } };
 const COL = { theta: () => t("scn.robot.col.theta"), d: () => t("scn.robot.col.d"), a: () => t("scn.robot.col.a"), alpha: () => t("scn.robot.col.alpha") };
 const clone = o => JSON.parse(JSON.stringify(o));
 const fx = (x, n = 3) => (Math.abs(x) < 0.5 * 10 ** -n ? 0 : x).toFixed(n);
@@ -41,6 +51,9 @@ const mat4 = M => `<span class="mat m4">${M.map((r, i) => r.map((v, j) => `<i${j
 export function createScenarios(app) {
   const imu = { mode: "off", last: null, raf: 0, t0: 0, listener: null, timer: 0, perm: null };
   const id = () => state.scn;
+  // Beschreibung und Konventionen des Szenarios: zugeklappt hinter dem Info-Button (#scnInfoBtn).
+  // Beim ersten Besuch eines Szenarios öffnen sie sich einmal von selbst (gemerkt in localStorage).
+  let infoOpen = false;
 
   /* ---------- Festlegungen je Szenario ---------- */
   /** Welche Hauptschalter das Szenario festlegt (werden gesperrt und beim Betreten gesetzt). */
@@ -66,6 +79,7 @@ export function createScenarios(app) {
     stopImu();
     if (next !== "standard") { app.leaveLesson(); app.endQuiz(); }
     state.scn = next;
+    infoOpen = false;
     const patch = { ...locks() };
     if (!fromLink) {
       if (next === "aircraft" || next === "imu") Object.assign(patch, { ang: [0, 0, 0], last: 0, lastG: 0 });
@@ -140,39 +154,41 @@ export function createScenarios(app) {
   function renderStatic() {
     const el = $("#scnStatic"); if (!el) return;
     const s = id();
-    let h = `<p class="note" style="margin-top:0">${DESC[s]()}</p>`;
+    const info = [DESC[s](), ...(INFO[s] ? INFO[s]() : [])].map(x => `<p>${x}</p>`).join("");
+    let h = `<div id="scnInfo" class="scninfo"${infoOpen ? "" : " hidden"}>${info}</div>`;
+    const btn = $("#scnInfoBtn");
+    if (btn) btn.setAttribute("aria-expanded", String(infoOpen));
     if (s === "aircraft") {
       h += `<div class="row"><span class="lbl">${t("scn.aircraft.axes")}</span><div class="seg" id="scnAv" role="group" aria-label="${t("scn.aircraft.axes")}">
         <button data-av="0" aria-pressed="${!state.av}">${t("scn.aircraft.axStd")}</button><button data-av="1" aria-pressed="${!!state.av}">${t("scn.aircraft.axAv")}</button></div></div>
-        <p class="note">${t(state.av ? "scn.aircraft.noteAv" : "scn.aircraft.noteStd")}</p><p class="note">${t("scn.aircraft.map")}</p>`;
+        ${state.av ? `<p class="note">${t("scn.aircraft.noteAv")}</p>` : ""}`;
     }
     if (s === "robot") {
       const cell = (i, k, step) => `<input type="number" step="${step}" data-dh="${i}" data-k="${k}" value="${state.dh[i][k]}" aria-label="${t("scn.robot.cellAria", { n: i + 1, k: COL[k]() })}">`;
-      h += `<p class="note">${t("scn.robot.conv")}</p><div class="scroll"><table class="dh"><thead><tr><th>${t("scn.robot.joint")}</th><th>θ (°)</th><th>d</th><th>a</th><th>α (°)</th></tr></thead><tbody>
+      h += `<div class="scroll"><table class="dh"><thead><tr><th>${t("scn.robot.joint")}</th><th>θ (°)</th><th>d</th><th>a</th><th>α (°)</th></tr></thead><tbody>
         ${state.dh.map((r, i) => `<tr><th>${i + 1}</th><td>${cell(i, "theta", 1)}</td><td>${cell(i, "d", 0.1)}</td><td>${cell(i, "a", 0.1)}</td><td>${cell(i, "alpha", 1)}</td></tr>`).join("")}</tbody></table></div>
         ${state.dh.map((r, i) => `<div class="arow"><label for="dhs${i}">θ<sub>${i + 1}</sub></label><input type="range" id="dhs${i}" min="-180" max="180" step="1" data-dhs="${i}" value="${r.theta}"><span class="mono">${deg(r.theta)}</span></div>`).join("")}
         <div class="row"><button class="btn" data-scn="dhReset">${t("scn.robot.reset")}</button></div>`;
     }
     if (s === "camera") {
-      const c = state.cam, inp = (k, v, step, lab) => `<label class="pt"><span>${lab}</span><input type="number" step="${step}" data-cam="${k}" value="${v}"></label>`;
-      h += `<p class="note">${t("scn.camera.conv")}</p>
-        <div class="row"><span class="lbl">${t("scn.camera.intr")}</span>${inp("f", c.f, 10, "f")}${inp("cx", c.cx, 10, "c<sub>x</sub>")}${inp("cy", c.cy, 10, "c<sub>y</sub>")}</div>
-        <div class="row"><span class="lbl">${t("scn.camera.pos")}</span>${inp("t0", c.t[0], .1, "x")}${inp("t1", c.t[1], .1, "y")}${inp("t2", c.t[2], .1, "z")}</div>
+      const c = state.cam, inp = (k, v, step, lab) => `<label><span>${lab}</span><input type="number" step="${step}" data-cam="${k}" value="${v}"></label>`;
+      h += `<div class="row"><span class="lbl">${t("scn.camera.intr")}</span><span class="trip">${inp("f", c.f, 10, "f")}${inp("cx", c.cx, 10, "c<sub>x</sub>")}${inp("cy", c.cy, 10, "c<sub>y</sub>")}</span></div>
+        <div class="row"><span class="lbl">${t("scn.camera.pos")}</span><span class="trip">${inp("t0", c.t[0], .1, "x")}${inp("t1", c.t[1], .1, "y")}${inp("t2", c.t[2], .1, "z")}</span></div>
         <div class="row"><button class="btn" data-scn="camReset">${t("scn.camera.reset")}</button></div>`;
     }
     if (s === "imu") {
       const status = imu.mode === "sensor" ? t("scn.imu.stSensor") : imu.mode === "sim" ? t("scn.imu.stSim") : imu.mode === "waiting" ? t("scn.imu.stWaiting") : t("scn.imu.stOff");
       const why = imu.perm === "insecure" ? t("scn.imu.whyInsecure") : imu.perm === "none" ? t("scn.imu.whyNone") : imu.perm === "denied" ? t("scn.imu.whyDenied") : imu.perm === "ask" ? t("scn.imu.whyAsk") : "";
-      h += `<p class="note">${t("scn.imu.conv")}</p>
-        <p class="lgoal" role="status">${status}</p>${why ? `<p class="note">${why}</p>` : ""}
+      h += `<p class="lgoal" role="status" style="margin-top:0">${status}</p>${why ? `<p class="note">${why}</p>` : ""}
         <div class="lnav">${needsPermission() && imu.perm !== "granted" ? `<button class="btn" data-scn="imuPerm">${t("scn.imu.allow")}</button>` : ""}
-        ${hasApi() && secure() && !needsPermission() && imu.mode !== "sensor" ? `<button class="btn" data-scn="imuSensor">${t("scn.imu.sensor")}</button>` : ""}
+        ${hasApi() && secure() && (!needsPermission() || imu.perm === "granted") && imu.mode !== "sensor" ? `<button class="btn" data-scn="imuSensor">${t("scn.imu.sensor")}</button>` : ""}
         ${imu.mode !== "sim" ? `<button class="btn" data-scn="imuSim">${t("scn.imu.sim")}</button>` : ""}
         ${imu.mode !== "off" ? `<button class="btn" data-scn="imuStop">${t("scn.imu.stop")}</button>` : ""}</div>`;
     }
     el.innerHTML = h;
   }
   function render() {
+    if (!seen().includes(id())) { infoOpen = true; markSeen(id()); }
     const sel = $("#scnSel");
     if (sel) { sel.innerHTML = SCENARIOS.map(s => `<option value="${s}"${s === id() ? " selected" : ""}>${NAME[s]()}</option>`).join(""); }
     $("#panel").dataset.scn = id();
@@ -252,6 +268,7 @@ export function createScenarios(app) {
   /* ---------- Eingaben ---------- */
   function onClick(e) {
     const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "scnInfoBtn") { infoOpen = !infoOpen; renderStatic(); return; }
     if (b.dataset.av !== undefined) { state.av = b.dataset.av === "1"; renderStatic(); app.update(); return; }
     const k = b.dataset.scn;
     if (k === "dhReset") { state.dh = clone(DEFAULT_DH); renderStatic(); app.update(); }

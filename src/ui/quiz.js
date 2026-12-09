@@ -193,7 +193,7 @@ export function createQuiz(app) {
     if (T === "point") {
       h += `<h3 class="ltitle" tabindex="-1">${t("quiz.task.point")}</h3><p>${t("quiz.task.pointText")}</p>
         <div class="eq"><span>R =</span>${mat(task.R, true)}<span>p<sub>A</sub> =</span>${vec(task.pA)}</div>
-        <div class="row"><span class="lbl">p<sub>B</sub> =</span><span class="pt">${[0, 1, 2].map(i => `<input type="text" inputmode="decimal" id="qp${i}" aria-label="${t("quiz.pointAria", { c: ["x", "y", "z"][i] })}" value="${ts.input ? ts.input[i] : ""}" ${done ? "disabled" : ""}>`).join("")}</span></div>
+        <div class="row"><span class="lbl">p<sub>B</sub> =</span><span class="pt trip">${[0, 1, 2].map(i => `<input type="text" inputmode="decimal" id="qp${i}" aria-label="${t("quiz.pointAria", { c: ["x", "y", "z"][i] })}" value="${ts.input ? ts.input[i] : ""}" ${done ? "disabled" : ""}>`).join("")}</span></div>
         <p class="note">${t("quiz.task.pointTol", { tol: POINT_TOL })}</p>`;
     }
     if (T === "recog") {

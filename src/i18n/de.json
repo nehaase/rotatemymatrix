@@ -488,6 +488,7 @@
   "scn": {
     "heading": "Szenario",
     "label": "Anwendung",
+    "info": "Infos zu diesem Szenario",
     "locked": "Durch das gewählte Szenario festgelegt",
     "standard": {
       "name": "Standard (reine Rotation)",

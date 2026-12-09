@@ -45,6 +45,13 @@ textarea.code{width:100%;font:12px/1.5 "JetBrains Mono",ui-monospace,monospace;c
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 details p,details li{color:var(--mute);margin:6px 0}
 .pt{display:flex;gap:8px;align-items:center}.pt input{width:70px}
+/* Drei Koordinaten bleiben immer zusammen in einer Zeile und schrumpfen bei Bedarf; passt die Gruppe nicht
+   neben die Beschriftung, rutscht sie als Ganzes in die nächste Zeile. */
+.trip{display:flex;flex:1 1 220px;gap:8px;align-items:center;min-width:0;max-width:330px;flex-wrap:nowrap}
+.trip>*{flex:1 1 0;min-width:0}
+.trip input,.pt.trip input{width:100%;min-width:0}
+.trip label{display:flex;align-items:center;gap:5px}
+.trip label span{color:var(--mute);flex:none}
 .mgrid{display:inline-grid;grid-template-columns:repeat(3,92px);gap:6px}
 .mgrid input{text-align:right}
 .sol{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0}
@@ -109,7 +116,7 @@ details.conv{margin:12px 0 4px}
 .qlist li{margin:4px 0}
 .qsol{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .lgoal.bad{color:var(--warn)}
-#quiz .pt input{width:80px}
+
 /* Szenarien */
 #panel[data-scn="robot"] .rot-only{display:none}
 .seg.locked{opacity:.6}
@@ -120,8 +127,12 @@ table.dh{border-collapse:collapse;margin:8px 0;font-size:13px}
 table.dh th,table.dh td{padding:3px 6px;text-align:center;border-bottom:1px solid var(--line)}
 table.dh input{width:76px;text-align:right}
 #scnStatic .arow{grid-template-columns:40px 1fr 70px}
-#scnStatic label.pt span{color:var(--mute);min-width:18px}
-#scnStatic label.pt input{width:80px}
+/* Szenario-Info: Beschreibung und Konventionen, zugeklappt hinter #scnInfoBtn */
+.scninfo{background:var(--bg);border-radius:8px;padding:4px 12px;margin:0 0 10px;color:var(--mute);font-size:13px}
+.scninfo[hidden]{display:none}
+.scninfo p{margin:8px 0}
+button.btn.icon{display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;color:var(--mute)}
+button.btn.icon[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
 .camimg{margin:10px 0 0;max-width:100%}
 .camimg svg{display:block;width:100%;max-width:480px;height:auto;aspect-ratio:4/3}
 .camimg figcaption{margin-top:6px}
