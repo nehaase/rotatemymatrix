@@ -12,6 +12,13 @@
     "title": "Rotation Matrices",
     "sub": "Set angles, read the matrix, convert coordinates between frames."
   },
+  "tabs": {
+    "label": "Sections",
+    "rotate": "Rotate",
+    "tools": "Tools",
+    "learn": "Learn",
+    "info": "Info"
+  },
   "conv": {
     "summary": "Conventions",
     "c1": "Right-handed coordinate system, z-axis points up. Positive rotation follows the right-hand rule (thumb along the axis).",

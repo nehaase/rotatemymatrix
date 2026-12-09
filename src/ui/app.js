@@ -14,6 +14,7 @@ import { buildEditor, setEditorLock, relabelEditor, readDraft, writeDraft, valid
 import { exportText, copyText } from "./export.js";
 import { createScenarios } from "./scenarios.js";
 import { createWorksheet } from "./worksheet.js";
+import { createTabs } from "./tabs.js";
 import { encodeState, decodeState } from "./permalink.js";
 import { t, setLang, getLang, LANGS, resolveLang, loadStoredLang, storeLang, applyStatic } from "../i18n/index.js";
 
@@ -39,6 +40,7 @@ export function update() {
   drawMath(c, c2, Rt, pA, pB, pC, { hidePoint: state.scn === "camera" }); lastSols = drawEuler(Rt); syncEditor(c.R); drawExport(Rt);
   if (sceneReady()) drawScene(c, c2, Rt, pA, pL, state, rt.kA, quiz.sceneOptions() || lessons.sceneOptions(), scenarios.sceneInfo());
   lessons.onUpdate(fr);
+  tabs.placeLearn();
   scenarios.live(fr);
   const pl = scenarios.pointLabel(); if (pl) $("#plabel").innerHTML = pl;
   // Vom Szenario festgelegte Schalter sperren und benennen
@@ -125,6 +127,7 @@ function captureState(s) {
   drawScene(fr.c, null, fr.Rt, fr.pA, fr.pL, s, 1, {}, { id: "standard" });
   return capture();
 }
+const tabs = createTabs({ lessonActive: () => lessons.active(), quizActive: () => quiz.active() });
 const worksheet = createWorksheet({ update, captureState, captureCurrent: () => (sceneReady() ? capture() : null) });
 
 const PRE = {
@@ -192,7 +195,7 @@ export function init() {
   $("#expcopy").addEventListener("click", () => copyText($("#exptxt").value, $("#expcopy"), $("#exptxt")));
   $("#linkcopy").addEventListener("click", () => copyText($("#linkbox").value, $("#linkcopy"), $("#linkbox")));
   // Lektion (Event-Delegation, da die Inhalte neu gezeichnet werden)
-  $("#lessonSec").addEventListener("click", e => { const b = e.target.closest("button[data-lact]"); if (b && !b.disabled) lessons.handle(b); });
+  $("#lessonSec").addEventListener("click", e => { const b = e.target.closest("button[data-lact]"); if (b && !b.disabled) { lessons.handle(b); tabs.placeLearn(); } });
   $("#lessonSec").addEventListener("change", e => { if (e.target.id === "ltol") lessons.onTolerance(e.target.value); });
   // Szenarien
   $("#scnSec").addEventListener("click", e => scenarios.onClick(e));
@@ -203,13 +206,14 @@ export function init() {
   $("#worksheet").addEventListener("click", e => worksheet.onSheetClick(e));
   document.addEventListener("keydown", e => worksheet.onKey(e));
   // Übungsmodus
-  $("#quizSec").addEventListener("click", e => quiz.handle(e));
+  $("#quizSec").addEventListener("click", e => { quiz.handle(e); tabs.placeLearn(); });
   $("#quizSec").addEventListener("change", e => quiz.onChange(e));
   $("#quizSec").addEventListener("keydown", e => quiz.onKey(e));
   syncPoint();
   initScene($("#view"));
   if (state.scn !== "standard") scenarios.enter(state.scn, true); // Szenario aus dem Link (Winkel aus dem Link bleiben)
   if (state.quiz) quiz.restore(state.quiz); // Aufgabe aus dem Link
+  tabs.init(); // Reiter; eine laufende Aufgabe aus dem Link landet dabei im Reiter „Drehen“
   // Wird ein anderer Link im selben Tab geöffnet (nur der #-Teil ändert sich), neu laden.
   // replaceState beim eigenen Aktualisieren des Links löst kein hashchange aus.
   window.addEventListener("hashchange", () => location.reload());

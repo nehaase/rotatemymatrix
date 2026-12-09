@@ -57,7 +57,26 @@ details p,details li{color:var(--mute);margin:6px 0}
 .lstep{color:var(--mute);font-size:13px;margin:0 0 4px}
 .lnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #lesson p{margin:6px 0}
-@media (max-width:900px){#app{grid-template-columns:1fr}#view{position:relative;height:56vh}#panel{border-left:0}}
+/* Reiter (src/ui/tabs.js). Die Leiste klebt oben; auf dem Handy direkt unter der 3D-Ansicht. */
+.tabs{position:sticky;top:0;z-index:4;display:flex;gap:2px;margin:0 -24px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tabs [role=tab]{flex:1;font:inherit;font-weight:600;color:var(--mute);background:transparent;border:0;border-bottom:3px solid transparent;padding:10px 6px 8px;cursor:pointer;white-space:nowrap}
+.tabs [role=tab]:hover{color:var(--ink)}
+.tabs [role=tab][aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs [role=tab]:focus-visible{outline-offset:-3px}
+.pane[hidden]{display:none}
+.pane{scroll-margin-top:var(--tabs-top,0px)}
+.pane>section:first-child,.pane>#learnHome>section:first-child{border-top:0}
+#learnSlot>section,#lessonSec,#quizSec{scroll-margin-top:calc(var(--tabs-top,0px) + 48px)}
+details.conv{margin:12px 0 4px}
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  /* 3D-Ansicht bleibt oben stehen, damit man beim Bedienen das Objekt sieht */
+  #view{position:sticky;top:0;z-index:5;height:42vh;height:42svh;min-height:200px;background:var(--bg);border-bottom:1px solid var(--line)}
+  :root{--tabs-top:max(200px,42svh)}
+  .tabs{top:max(200px,42vh);top:max(200px,42svh)}
+  #panel{border-left:0;padding-top:16px}
+  #legend{font-size:11px;bottom:8px}
+}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .seg.lang button{padding:3px 9px;font-size:12px;font-weight:600;letter-spacing:.04em}

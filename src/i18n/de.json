@@ -12,6 +12,13 @@
     "title": "Rotationsmatrizen",
     "sub": "Winkel einstellen, Matrix ablesen, Koordinaten zwischen den Systemen umrechnen."
   },
+  "tabs": {
+    "label": "Bereiche",
+    "rotate": "Drehen",
+    "tools": "Werkzeuge",
+    "learn": "Lernen",
+    "info": "Info"
+  },
   "conv": {
     "summary": "Konventionen",
     "c1": "Rechtssystem, z-Achse zeigt nach oben. Positive Drehung nach der Rechte-Hand-Regel (Daumen entlang der Achse).",

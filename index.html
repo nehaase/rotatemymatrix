@@ -20,7 +20,16 @@
     </div>
     <p class="sub" data-i18n="header.sub"></p>
 
-    <details open><summary data-i18n="conv.summary"></summary>
+    <div class="tabs" id="tabs" role="tablist" data-i18n-aria="tabs.label">
+      <button role="tab" id="tab-rotate" aria-controls="pane-rotate" data-tab="rotate" data-i18n="tabs.rotate"></button>
+      <button role="tab" id="tab-tools" aria-controls="pane-tools" data-tab="tools" data-i18n="tabs.tools"></button>
+      <button role="tab" id="tab-learn" aria-controls="pane-learn" data-tab="learn" data-i18n="tabs.learn"></button>
+      <button role="tab" id="tab-info" aria-controls="pane-info" data-tab="info" data-i18n="tabs.info"></button>
+    </div>
+
+    <!-- Reiter „Drehen“: Konventionen (zugeklappt), Szenario, Einstellungen, Winkel, laufende Lektion/Übung, Matrizen -->
+    <div class="pane" role="tabpanel" id="pane-rotate" aria-labelledby="tab-rotate">
+    <details class="conv"><summary data-i18n="conv.summary"></summary>
       <ul>
         <li data-i18n-html="conv.c1"></li>
         <li data-i18n-html="conv.c2"></li>
@@ -80,18 +89,14 @@
       <div id="ringNote" class="note" hidden></div>
     </section>
 
-    <section id="lessonSec">
-      <h2 data-i18n="lessons.ui.heading"></h2>
-      <div id="lesson"></div>
-      <div id="lessonLive"></div>
-    </section>
-
-    <section id="quizSec">
-      <h2 data-i18n="quiz.heading"></h2>
-      <div id="quiz"></div>
-    </section>
+    <!-- Hierher wandern #lessonSec bzw. #quizSec, solange eine Lektion oder Aufgabe läuft (src/ui/tabs.js) -->
+    <div id="learnSlot"></div>
 
     <section id="math" class="rot-only"></section>
+    </div>
+
+    <!-- Reiter „Werkzeuge“ -->
+    <div class="pane" role="tabpanel" id="pane-tools" aria-labelledby="tab-tools" hidden>
 
     <section class="rot-only">
       <h2 data-i18n="euler.title"></h2>
@@ -137,8 +142,28 @@
       <div class="row"><label class="chk"><input type="checkbox" id="wsSol" checked> <span data-i18n="ws.withSolutions"></span></label></div>
       <div class="row"><button class="btn" id="wsMake" data-i18n="ws.make"></button></div>
     </section>
+    </div>
 
-    <details><summary data-i18n="explain.summary"></summary>
+    <!-- Reiter „Lernen“: Übersicht der Lektionen und Übungsmodus -->
+    <div class="pane" role="tabpanel" id="pane-learn" aria-labelledby="tab-learn" hidden>
+    <div id="learnHome">
+    <section id="lessonSec">
+      <h2 data-i18n="lessons.ui.heading"></h2>
+      <div id="lesson"></div>
+      <div id="lessonLive"></div>
+    </section>
+
+    <section id="quizSec">
+      <h2 data-i18n="quiz.heading"></h2>
+      <div id="quiz"></div>
+    </section>
+    </div>
+    </div>
+
+    <!-- Reiter „Info“: Erklärungen -->
+    <div class="pane" role="tabpanel" id="pane-info" aria-labelledby="tab-info" hidden>
+    <section>
+      <h2 data-i18n="explain.summary"></h2>
       <p data-i18n-html="explain.activePassive"></p>
       <p data-i18n-html="explain.intrExtr"></p>
       <p data-i18n-html="explain.noncomm"></p>
@@ -146,7 +171,8 @@
       <p data-i18n-html="explain.chain"></p>
       <p data-i18n-html="explain.gimbal"></p>
       <p data-i18n-html="explain.inverse"></p>
-    </details>
+    </section>
+    </div>
   </aside>
 </main>
 <div id="worksheet" hidden role="dialog" aria-modal="true" aria-labelledby="wsTitle"></div>
