@@ -124,9 +124,12 @@ describe("kein fest verdrahteter Text", () => {
     expect(used.size).toBeGreaterThan(100);
     for (const k of used) expect(DE[k], k).toBeTypeOf("string");
   });
-  it("index.html enthält im <body> keinen sichtbaren Text", () => {
+  it("index.html enthält im <body> keinen sichtbaren Text (außer dem zweisprachigen file://-Hinweis)", () => {
     const html = readFileSync(join(ROOT, "index.html"), "utf8");
-    const body = html.slice(html.indexOf("<body>"), html.indexOf("</body>"))
+    // #noApp erscheint nur, wenn das Modul nicht lädt; dann gibt es keine Sprachdateien, daher fester DE/EN-Text.
+    const noApp = /<div id="noApp"[\s\S]*?<\/div>/;
+    expect(html).toMatch(noApp);
+    const body = html.slice(html.indexOf("<body>"), html.indexOf("</body>")).replace(noApp, "")
       .replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]*>/g, "");
     expect(body.trim()).toBe("");
   });

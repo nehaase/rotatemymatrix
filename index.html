@@ -150,6 +150,22 @@
   </aside>
 </main>
 <div id="worksheet" hidden role="dialog" aria-modal="true" aria-labelledby="wsTitle"></div>
+<!-- Hinweis, falls die Web-Version (dist/index.html) direkt von der Festplatte geöffnet wird: Browser laden
+     Modul-Skripte und CSS mit crossorigin nicht über file://. Daher hier nur HTML mit Inline-Stilen,
+     zweisprachig fest im Text, weil weder CSS noch die Sprachdateien geladen sind. -->
+<div id="noApp" hidden style="max-width:40em;margin:3em auto;padding:0 1.5em;font:16px/1.55 system-ui,sans-serif;color:#1b2430">
+  <h1 style="font-size:1.4em">Diese Datei läuft nicht direkt von der Festplatte</h1>
+  <p>Das ist die Web-Version des Tools. Öffne stattdessen die Offline-Datei <a href="offline/index.html"><code>offline/index.html</code></a> (alles in einer Datei, läuft überall) oder starte einen Server mit <code>npm run preview</code>.</p>
+  <h1 style="font-size:1.4em;margin-top:1.5em" lang="en">This file does not run straight from disk</h1>
+  <p lang="en">This is the web version of the tool. Open the offline file <a href="offline/index.html"><code>offline/index.html</code></a> instead (everything in one file, runs anywhere), or start a server with <code>npm run preview</code>.</p>
+</div>
+<script>
+  window.addEventListener("load", function () {
+    if (location.protocol !== "file:" || document.documentElement.hasAttribute("data-app")) return;
+    document.getElementById("app").style.display = "none";
+    document.getElementById("noApp").hidden = false;
+  });
+</script>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
